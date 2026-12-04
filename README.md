@@ -160,9 +160,9 @@ rsrc -manifest app.manifest -ico icon.ico -arch amd64 -o rsrc_windows_amd64.syso
 - [Lucide](https://lucide.dev) icons — ISC (`ui/LUCIDE-LICENSE`)
 - [Geist](https://vercel.com/font) fonts — SIL OFL 1.1 (`ui/fonts/OFL.txt`)
 
-## Support
+## Sponsor
 
-Skysparkle DNS is free and has no ads. If it's useful to you, you can [support the project](https://buy.stripe.com/00wcN48ak8ZHgdIghof7i00).
+<a href="https://skysparkle.cc"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/skysparkle-dark.svg"><img src="assets/skysparkle.svg" width="20" alt=""></picture></a> Sponsored by **[Skysparkle](https://skysparkle.cc)** — independent encrypted DNS from Lithuania and the app's default server. Help keep the servers running: [support Skysparkle](https://buy.stripe.com/00wcN48ak8ZHgdIghof7i00).
 
 ## License
 
