@@ -17,9 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><b>Download for Windows</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><b>Download for Linux</b></a>
+  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_windows.png" height="52" alt="Download for Windows"></a>
+  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_linux.png" height="52" alt="Download for Linux"></a>
 </p>
 
 <p align="center">
