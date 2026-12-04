@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skysparkle</title>
+<style>
+@font-face{font-family:"Geist";src:url(data:font/woff2;base64,__GEIST__) format("woff2");font-weight:100 900}
+@font-face{font-family:"Geist Mono";src:url(data:font/woff2;base64,__GEISTMONO__) format("woff2");font-weight:100 900}
+/* Monochrome, two themes. Frosted cards over a soft grey light; red is kept only for errors. */
+:root,[data-theme="light"]{
+  color-scheme:light;
+  --bg:#e9e9ec; --bg2:#f6f6f7;
+  --glass:rgba(255,255,255,.58); --glass2:rgba(255,255,255,.82); --gline:rgba(255,255,255,.9); --edge:rgba(20,20,24,.06);
+  --card:#ffffff; --item:rgba(20,20,24,.035); --hover:rgba(20,20,24,.05); --line:rgba(20,20,24,.07); --line2:rgba(20,20,24,.12);
+  --text:#16161a; --muted:#6c6c74; --dim:#a2a2aa;
+  --acc:#16161a; --on-acc:#ffffff; --chip:rgba(20,20,24,.06);
+  --good:#16161a; --good-bg:rgba(20,20,24,.07); --red:#d93f45; --red-bg:rgba(217,63,69,.1); --amber:#16161a; --amber-bg:rgba(20,20,24,.07);
+  --mint:var(--text);
+  --shadow:0 1px 2px rgba(20,20,30,.04),0 10px 30px rgba(20,20,30,.06);
+  --bar:#232328; --bar2:#55555d; --pink:#c4c4ca; --grid:rgba(20,20,24,.07); --axis:#9a9aa2; --lineC:#16161a;
+  --scroll:rgba(20,20,24,.15); --overlay:rgba(233,233,236,.7); --sw-on:#16161a;
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b0b0c; --bg2:#141416;
+  --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.08); --gline:rgba(255,255,255,.07); --edge:rgba(0,0,0,.3);
+  --card:#17171a; --item:rgba(255,255,255,.04); --hover:rgba(255,255,255,.06); --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --text:#f1f1f3; --muted:#8f8f98; --dim:#5d5d66;
+  --acc:#f1f1f3; --on-acc:#0b0b0c; --chip:rgba(255,255,255,.08);
+  --good:#f1f1f3; --good-bg:rgba(255,255,255,.08); --red:#ff6b72; --red-bg:rgba(255,107,114,.12); --amber:#f1f1f3; --amber-bg:rgba(255,255,255,.08);
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.25);
+  --bar:#ededf0; --bar2:#9a9aa2; --pink:#4a4a52; --grid:rgba(255,255,255,.06); --axis:#5d5d66; --lineC:#f1f1f3;
+  --scroll:rgba(255,255,255,.14); --overlay:rgba(8,8,9,.78); --sw-on:#f1f1f3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;color:var(--text);font:13px/1.45 "Geist","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01"}
+body{background:
+  radial-gradient(900px 520px at 18% -8%,var(--bg2),transparent 70%),
+  radial-gradient(700px 600px at 100% 100%,var(--bg2),transparent 70%),
+  var(--bg)}
+[data-theme="light"] body{background:
+  radial-gradient(900px 560px at 15% -10%,#ffffff,transparent 70%),
+  radial-gradient(760px 620px at 105% 110%,#fbfbfc,transparent 70%),
+  linear-gradient(160deg,#ececef,#e3e3e7)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--text);text-decoration:none;cursor:pointer;font-weight:500}
+a:hover{text-decoration:underline}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:8px}
+.app{display:flex;height:100%;position:relative}
+
+/* frosted surface used by cards, pills and the active menu item */
+.glass{background:var(--glass);border:1px solid var(--gline);box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1)}
+
+/* ---- sidebar ---- */
+.side{width:210px;flex:none;display:flex;flex-direction:column;padding:26px 16px 18px;gap:3px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:34px;font-size:18px;font-weight:600;letter-spacing:-.4px}
+.logo{width:28px;height:28px;display:grid;place-items:center;flex:none}
+.logo svg,.logo img{width:28px;height:28px;display:block}
+.nav{display:flex;align-items:center;gap:11px;width:100%;height:38px;padding:0 12px;border-radius:11px;color:var(--muted);font-weight:500;font-size:12.5px;transition:.15s;text-align:left;border:1px solid transparent}
+.nav svg.i{width:16px;height:16px}
+.nav:hover{color:var(--text);background:var(--hover)}
+.nav.on{color:var(--text);background:var(--glass2);border-color:var(--gline);box-shadow:var(--shadow)}
+.side .grow{flex:1}
+.sfoot{cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:12px;font-size:11.5px;color:var(--muted)}
+.sfoot b{display:block;color:var(--text);font-weight:600;font-size:12px}
+.sfoot:hover{background:var(--hover)}
+
+/* ---- main ---- */
+.main{flex:1;min-width:0;position:relative;overflow:hidden}
+.panel{position:relative;height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:22px 26px 0}
+.top h1{font-size:24px;font-weight:600;letter-spacing:-.6px;min-width:200px}
+.top .sp{flex:1}
+.seg{display:flex;padding:3px;border-radius:20px;gap:2px}
+.seg button{height:28px;padding:0 20px;border-radius:16px;font-size:12px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--glass2);color:var(--text);box-shadow:var(--shadow);border:1px solid var(--gline)}
+[data-theme="light"] .seg button.on{background:#fff}
+.icb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.icb:hover{background:var(--glass2)}
+.icb svg.i{width:16px;height:16px}
+.pcap{display:flex;align-items:center;gap:10px;height:38px;padding:0 6px 0 14px;border-radius:19px;background:var(--glass2);border:1px solid var(--gline);box-shadow:var(--shadow);font-size:12.5px;font-weight:500;white-space:nowrap}
+[data-theme="light"] .pcap{background:#fff}
+.pcap.wait .tg{opacity:.45}
+.pcap .tg{width:40px;height:24px;border-radius:12px;position:relative;background:var(--line2);flex:none;transition:.2s}
+.pcap .tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.pcap.on .tg{background:var(--acc)}
+.pcap.on .tg::after{left:19px;background:var(--on-acc)}
+[data-theme="dark"] .pcap .tg::after{background:#8f8f98}
+[data-theme="dark"] .pcap.on .tg::after{background:var(--on-acc)}
+.pcap:disabled{opacity:.7;cursor:default}
+.power{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:.2s}
+.power svg.i{width:16px;height:16px;stroke-width:2.2}
+.power.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.gsearch{display:none;align-items:center;gap:8px;height:36px;width:240px;padding:0 14px;border-radius:18px}
+.gsearch.open{display:flex}
+.gsearch svg.i{width:15px;height:15px;color:var(--muted)}
+.gsearch input{flex:1;background:none;border:0;outline:none;font-size:12.5px;user-select:text;min-width:0}
+.gsearch input::placeholder{color:var(--dim)}
+.pages{position:relative;flex:1;min-height:0}
+.page{position:absolute;inset:0;padding:18px 26px 24px;display:none;flex-direction:column;gap:14px;overflow:auto}
+.page.on{display:flex}
+.head{display:flex;align-items:center;gap:10px;min-height:36px}
+.head h1{font-size:22px;font-weight:600;letter-spacing:-.5px;line-height:1}
+.head .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 14px;border-radius:16px;background:var(--glass2);border:1px solid var(--gline);box-shadow:var(--shadow);font-weight:500;font-size:12px;transition:.15s;white-space:nowrap}
+.btn svg.i{width:14px;height:14px}
+.btn:hover{filter:brightness(.97)}
+[data-theme="dark"] .btn:hover{filter:brightness(1.25)}
+.btn.p{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.btn.r{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{height:28px;padding:0 12px;border-radius:14px}
+
+.card{background:var(--glass);border:1px solid var(--gline);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);position:relative;min-width:0}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}
+.ch h3{font-size:14px;font-weight:500;letter-spacing:-.15px}
+.ch .va{font-size:12px;color:var(--muted);text-decoration:none!important}
+.ch .va:hover{color:var(--text)}
+.pill{font-size:10px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;padding:3px 9px;border-radius:20px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.pill.on{background:var(--acc);color:var(--on-acc)}
+.pill.r,.pill.error{background:var(--red-bg);color:var(--red)}
+.pill.blocked{background:var(--acc);color:var(--on-acc)}
+.pill.cache{background:var(--chip);color:var(--text)}
+.pill.d{background:var(--chip);color:var(--dim)}
+.badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--chip)}
+
+/* status strip, only while protection is switching */
+.banner{display:none;align-items:center;gap:12px;padding:11px 14px;border-radius:14px}
+.banner.wait{display:flex}
+.banner .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--chip)}
+.banner b{display:block;font-size:13px;font-weight:600}
+.banner span{font-size:12px;color:var(--muted)}
+.banner .act{margin-left:auto}
+
+/* dashboard */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{padding:16px 18px 18px}
+.kpi .kl{font-size:12px;color:var(--muted)}
+.kl.cap::first-letter{text-transform:uppercase}
+.kpi .kr{display:flex;align-items:baseline;gap:10px;margin-top:14px;flex-wrap:wrap}
+.kpi .kv{font-size:26px;font-weight:500;letter-spacing:-.8px;line-height:1;font-variant-numeric:tabular-nums}
+.kpi .kv small{font-size:14px;color:var(--muted);margin-left:2px;letter-spacing:0}
+.trend{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.trend svg.i{width:13px;height:13px;stroke-width:2}
+.trend.up{color:var(--text)}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+.r2.solo{grid-template-columns:1fr}
+.r2.solo #alerts{display:none}
+.colm{display:flex;flex-direction:column;gap:12px;min-width:0}
+.chartwrap{position:relative;height:200px}
+canvas{display:block;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;font-size:11.5px;white-space:nowrap;display:none;box-shadow:0 8px 24px rgba(0,0,0,.14);z-index:2}
+.tip b{font-weight:600}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.alert{display:flex;flex-direction:column;gap:6px;padding:15px 16px}
+.alert .at{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:500;letter-spacing:-.1px}
+.alert .ai{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--acc);color:var(--on-acc);flex:none}
+.alert .ai.soft{background:var(--chip);color:var(--text)}
+.alert .ai.r{background:var(--red-bg);color:var(--red)}
+.alert .ai svg.i{width:13px;height:13px;stroke-width:2.2}
+.alert p{font-size:12px;color:var(--muted);padding-left:33px;line-height:1.45}
+.alert a{font-size:12px;color:var(--muted);padding-left:33px;font-weight:500}
+.alert a:hover{color:var(--text)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-weight:500;color:var(--muted);font-size:11.5px;padding:0 10px 10px}
+.tbl td{padding:11px 10px;font-size:12.5px;white-space:nowrap}
+.tbl tbody tr td:first-child{border-radius:10px 0 0 10px}
+.tbl tbody tr td:last-child{border-radius:0 10px 10px 0}
+.tbl tbody tr:nth-child(even) td{background:var(--item)}
+.tbl tbody tr:hover td{background:var(--hover)}
+.tbl td.n,.tbl th.n{text-align:right}
+.tbl .dom{font-weight:500;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+.tbl .sub{color:var(--muted)}
+.cat{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--chip);color:var(--text)}
+.cat svg.i{width:14px;height:14px}
+.empty{color:var(--dim);text-align:center;padding:30px 10px;font-size:12.5px}
+.empty svg.i{width:26px;height:26px;display:block;margin:0 auto 10px;stroke-width:1.5}
+
+/* activity */
+.tools{display:flex;gap:8px;align-items:center}
+.inp{background:var(--glass2);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;outline:none;min-width:0;user-select:text}
+.inp:focus{border-color:var(--muted)}
+button:focus-visible,a:focus-visible,.inp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.search{display:flex;align-items:center;gap:8px;border-radius:16px;padding:0 12px;width:260px;height:32px;background:var(--glass2);border:1px solid var(--gline)}
+.search svg.i{width:15px;height:15px;color:var(--muted)}
+.search input{background:none;border:0;outline:none;flex:1;user-select:text}
+.logt{flex:1;overflow:auto;border-radius:16px}
+.logt table{width:100%;border-collapse:collapse}
+.logt th{position:sticky;top:0;background:var(--glass2);backdrop-filter:blur(12px);text-align:left;font-weight:500;color:var(--muted);font-size:11.5px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.logt td{padding:8px 16px;border-bottom:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+td.dom{max-width:520px;overflow:hidden;text-overflow:ellipsis;user-select:text}
+td .dw{display:flex;align-items:center;gap:10px}
+td .cat{width:22px;height:22px;border-radius:6px}
+td .cat svg.i{width:12px;height:12px}
+td .cat.ph{background:none}
+.mono{font-family:"Geist Mono",monospace;font-size:11.5px;color:var(--muted)}
+.lead{color:var(--muted);font-size:12.5px;margin-top:-6px;max-width:760px;line-height:1.55}
+.muted{color:var(--muted)}
+
+/* blocklists + settings */
+.gh{display:block;margin-bottom:12px}
+.gh:has(.ghi){display:flex;gap:12px;align-items:flex-start}
+.gh h3{font-size:14px;font-weight:500}
+.gh p{color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.5}
+.ghi{flex:none}
+.gh>div:not(.ghi){flex:1}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lgrid,.sets{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.lrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.lrow:first-child{border-top:0;padding-top:2px}
+.lrow .t{flex:1;min-width:0}
+.lrow .t b{font-weight:500;font-size:12.5px;display:flex;align-items:center;gap:7px}
+.lrow .t span{display:block;color:var(--muted);font-size:11.5px;line-height:1.45}
+.lrow .t small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.lrow .t small.e{color:var(--red)}
+.lrow .x{color:var(--dim);display:grid;place-items:center;width:26px;height:26px;border-radius:7px}
+.lrow .x:hover{background:var(--hover);color:var(--red)}
+.lrow .x svg.i{width:14px;height:14px}
+.chip{font-size:10px;font-weight:600;padding:1px 7px;border-radius:6px;background:var(--chip);color:var(--text);letter-spacing:.2px}
+.chip.a{background:var(--acc);color:var(--on-acc)}
+.addrow{display:grid;grid-template-columns:1fr 1.6fr auto;gap:8px;margin-top:12px}
+.rowend{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:10px}
+textarea.inp{width:100%;min-height:150px;resize:vertical;font-size:12px;line-height:1.6}
+.set{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.ch+.set{border-top:0;padding-top:0}
+.set .t{flex:1}
+.set .t b{display:block;font-weight:500;font-size:12.5px}
+.set .t span{color:var(--muted);font-size:11.5px}
+.sw{width:38px;height:22px;border-radius:20px;background:var(--line2);position:relative;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.sw.on{background:var(--sw-on)}
+.sw.on::after{left:19px;background:var(--on-acc)}
+.keyrow{display:flex;gap:8px;margin-top:10px}
+.keyrow .inp{flex:1}
+.msg{font-size:12px;margin-top:8px;min-height:18px}
+.msg.e{color:var(--red)} .msg.o{color:var(--text)}
+select.inp{padding:7px 10px;border-radius:10px}
+.about{display:flex;gap:14px;align-items:center}
+.about .logo{width:40px;height:40px}
+.about .logo img,.about .logo svg{width:40px;height:40px}
+.links{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap}
+.prov{display:flex;align-items:center;gap:12px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--item);cursor:pointer;transition:.15s;width:100%;text-align:left}
+.prov+.prov{margin-top:6px}
+.prov:hover{border-color:var(--line2)}
+.prov.on{border-color:var(--acc);background:var(--glass2);box-shadow:0 0 0 1px var(--acc) inset}
+.prov .cc{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font:600 11px "Geist Mono",monospace;color:var(--muted);background:var(--chip);flex:none}
+.prov .cc svg.i{width:15px;height:15px}
+.prov.on .cc{background:var(--acc);color:var(--on-acc)}
+.prov .t{flex:1;min-width:0}
+.prov .t b{font-weight:500;font-size:12.5px;display:flex;gap:7px;align-items:center}
+.prov .t span{color:var(--muted);font-size:11.5px}
+.prov .rd{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);flex:none}
+.prov.on .rd{border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--card);background:var(--acc)}
+.custom{display:none;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.custom.on{display:flex}
+.custom .inp{flex:1;min-width:240px}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}
+.chk input{accent-color:var(--acc);width:15px;height:15px}
+
+/* onboarding */
+.ob{position:absolute;inset:0;background:var(--overlay);backdrop-filter:blur(10px);display:none;place-items:center;z-index:10}
+.ob.on{display:grid}
+.obc{width:420px;background:var(--glass2);border:1px solid var(--gline);border-radius:22px;padding:30px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.16);backdrop-filter:blur(24px)}
+[data-theme="light"] .obc{background:rgba(255,255,255,.92)}
+.obc .logo{width:60px;height:60px;margin:0 auto 14px}
+.obc .logo img,.obc .logo svg{width:58px;height:58px}
+.obc h2{font-size:21px;font-weight:600;letter-spacing:-.4px;margin-bottom:8px}
+.obc p{color:var(--muted);margin-bottom:20px}
+.obc .inp{width:100%;text-align:center;margin-bottom:10px;padding:11px;font-family:"Geist Mono",monospace}
+.obc .btn{width:100%;justify-content:center;height:40px;border-radius:20px}
+.obc .small{margin-top:16px;font-size:12px;color:var(--muted)}
+.obc .small+.small{margin-top:8px}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* motion: cards rise in one after another when a page opens */
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.page.on .anim{animation:rise .5s cubic-bezier(.2,.75,.2,1) both;animation-delay:var(--d,0ms)}
+@media (prefers-reduced-motion:reduce){.page.on .anim{animation:none}}
+.nav{position:relative}
+.kv,.dv{transition:color .2s}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start;min-height:0}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi.c .kr{justify-content:center}
+.kpi.c{text-align:center;padding:18px;width:100%;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.kpi.lf.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset,var(--shadow)}
+.kpi.c .kl{margin-top:6px}
+.kpi.c .kr{margin-top:0}
+.donut{display:flex;align-items:center;gap:16px}
+.donut svg{width:132px;height:132px;flex:none;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:14;transition:stroke-dasharray .8s cubic-bezier(.2,.75,.2,1)}
+.donut .dc{position:relative}
+.donut .dv{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:600;letter-spacing:-.5px}
+.dl{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.dl div{display:flex;align-items:center;gap:8px;font-size:12px}
+.dl i{width:8px;height:8px;border-radius:2px;flex:none}
+.dl span{flex:1;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl b{font-weight:500;font-variant-numeric:tabular-nums}
+.tlist{display:flex;flex-direction:column}
+.tlist div{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px}
+.tlist div:first-child{border-top:0}
+.tlist span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlist b{font-weight:500;font-variant-numeric:tabular-nums}
+.tlist .bar{height:4px;border-radius:2px;background:var(--acc);opacity:.85}
+.logcard{display:flex;flex-direction:column;min-height:420px}
+.logcard .logt{border-radius:0;margin:0 -18px -16px;flex:1}
+.logcard .logt th{background:transparent;backdrop-filter:none}
+@media (max-width:1180px){.split{grid-template-columns:1fr}}
+@media (max-width:1180px){
+  .side{width:68px;padding:26px 12px 18px;align-items:center}
+  .brand span,.nav span,.sfoot .t{display:none}
+  .brand{padding:0}
+  .nav{width:42px;justify-content:center;padding:0}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r2,.lgrid,.sets{grid-template-columns:1fr}
+  .top h1{min-width:0}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="logo" viewBox="0 0 100 100">
+      <polygon points="50,7 87,28.5 87,71.5 50,93 13,71.5 13,28.5" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M50 22 C52.6 42 58 47.4 78 50 C58 52.6 52.6 58 50 78 C47.4 58 42 52.6 22 50 C42 47.4 47.4 42 50 22Z" fill="#0a0a0b"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo"><svg><use href="#logo"/></svg></div><span>Skysparkle</span></div>
+    <button class="nav on" data-page="dash"><svg class="i" data-ic="layout-grid"></svg><span data-t="dashboard"></span></button>
+    <button class="nav" data-page="log"><svg class="i" data-ic="activity"></svg><span data-t="activity"></span></button>
+    <button class="nav" data-page="lists"><svg class="i" data-ic="shield-ban"></svg><span data-t="blocklists"></span></button>
+    <button class="nav" data-page="set"><svg class="i" data-ic="settings"></svg><span data-t="settings"></span></button>
+    <div class="grow"></div>
+    <div class="sfoot" id="ws" data-go="set"><div class="t"><b id="wsName">—</b><span id="wsSub"></span></div></div>
+  </aside>
+
+  <main class="main"><div class="panel">
+    <div class="top">
+      <h1 id="title" data-t="dashboard"></h1>
+      <div class="sp"></div>
+      <div class="seg glass" id="period"><button data-h="24" data-t="last24"></button><button data-h="168" class="on" data-t="last7"></button></div>
+      <div class="sp"></div>
+      <label class="gsearch glass" id="gsBox"><svg class="i" data-ic="search"></svg><input id="gq" data-ph="search" spellcheck="false"></label>
+      <button class="icb" id="gsBtn"><svg class="i" data-ic="search"></svg></button>
+      <button class="pcap" id="power"><span id="pTxt"></span><span class="tg"></span></button>
+    </div>
+    <div class="pages">
+
+    <!-- DASHBOARD -->
+    <section class="page on" id="p-dash">
+      <div class="banner glass" id="banner">
+        <div class="ic" id="banIc"></div>
+        <div><b id="banT"></b><span id="banS"></span></div>
+        <button class="btn act" id="banA"></button>
+      </div>
+      <div class="kpis">
+        <div class="card kpi anim"><div class="kl" data-t="requests"></div><div class="kr"><span class="kv" id="nReq">0</span></div></div>
+        <div class="card kpi anim"><div class="kl" data-t="blocked"></div><div class="kr"><span class="kv" id="nBlk">0</span><span class="trend" id="tBlk"></span></div></div>
+        <div class="card kpi anim"><div class="kl" data-t="encrypted"></div><div class="kr"><span class="kv" id="nEnc">0</span></div></div>
+        <div class="card kpi anim"><div class="kl" data-t="avgtime" data-tt="avgdesc"></div><div class="kr"><span class="kv" id="avg">—</span><span class="trend" id="tAvg"></span></div></div>
+      </div>
+      <div class="r2" id="dashR2">
+        <div class="colm">
+          <div class="card anim">
+            <div class="ch"><h3 data-t="chartH"></h3><div class="legend"><span><i style="background:var(--bar)"></i><span data-t="requests"></span></span><span><i style="background:var(--pink)"></i><span data-t="blocked"></span></span></div></div>
+            <div class="chartwrap"><canvas id="chart"></canvas><div class="tip" id="tip"></div></div>
+          </div>
+          <div class="card anim">
+            <div class="ch"><h3 data-t="recentBlocked"></h3><a class="va" data-go="log" data-filter="blocked" data-t="viewAll"></a></div>
+            <table class="tbl"><thead><tr><th data-t="time"></th><th data-t="domain"></th><th data-t="category"></th><th class="n" data-t="type"></th></tr></thead><tbody id="blist"></tbody></table>
+          </div>
+        </div>
+        <div class="colm" id="alerts"></div>
+      </div>
+    </section>
+
+    <!-- ACTIVITY -->
+    <section class="page" id="p-log">
+      <div class="split">
+        <div class="colm">
+          <div class="kpis k3">
+            <button class="card kpi c anim lf on" data-s=""><div class="kr"><span class="kv" id="lTot">0</span></div><div class="kl" data-t="inLog"></div></button>
+            <button class="card kpi c anim lf" data-s="blocked"><div class="kr"><span class="kv" id="lBlk">0</span></div><div class="kl" data-t="blocked"></div></button>
+            <button class="card kpi c anim lf" data-s="cache"><div class="kr"><span class="kv" id="lCache">0</span></div><div class="kl" data-t="cacheS"></div></button>
+          </div>
+          <div class="card logcard anim">
+            <div class="ch"><h3 data-t="requests"></h3><button class="btn sm" id="pause"><svg class="i" data-ic="pause"></svg><span data-t="pause"></span></button></div>
+            <label class="search" style="display:none"><input id="q" spellcheck="false"></label>
+            <div class="logt"><table><thead><tr><th data-t="time"></th><th data-t="domain"></th><th data-t="type"></th><th data-t="result"></th><th data-t="ms"></th></tr></thead><tbody id="logb"></tbody></table></div>
+          </div>
+        </div>
+        <div class="colm">
+          <div class="card anim"><div class="ch"><h3 data-t="cats"></h3></div><div class="donut"><div class="dc"><svg viewBox="0 0 160 160" id="dnut"></svg><div class="dv" id="dnutV">0</div></div><div class="dl" id="dleg"></div></div></div>
+          <div class="card anim"><div class="ch"><h3 data-t="topBlocked"></h3></div><div class="tlist" id="ltop"></div></div>
+        </div>
+      </div>
+    </section>
+    <!-- BLOCKLISTS -->
+    <section class="page" id="p-lists">
+      <div class="kpis k3">
+        <div class="card kpi anim"><div class="kl" data-t="domainsB"></div><div class="kr"><span class="kv" id="bDom">0</span></div></div>
+        <div class="card kpi anim"><div class="kl" data-t="listsOn"></div><div class="kr"><span class="kv" id="bOn">0</span><span class="trend" id="bOf"></span></div></div>
+        <div class="card kpi anim"><div class="kl cap" data-t="upd"></div><div class="kr"><span class="kv" id="bUpd">—</span><button class="btn sm" id="updAll" style="margin-left:auto"><svg class="i" data-ic="refresh-cw"></svg><span data-t="updateAll"></span></button></div></div>
+      </div>
+      <div class="lgrid">
+        <div class="col">
+          <div class="card anim"><div class="gh"><h3 data-t="g_main"></h3><p data-t="g_main_d"></p></div><div id="g-main"></div></div>
+          <div class="card anim"><div class="gh"><h3 data-t="g_content"></h3><p data-t="g_content_d"></p></div><div id="g-content"></div></div>
+        </div>
+        <div class="col">
+          <div class="card anim"><div class="gh"><h3 data-t="g_security"></h3><p data-t="g_security_d"></p></div><div id="g-security"></div></div>
+          <div class="card anim"><div class="gh"><h3 data-t="g_trackers"></h3><p data-t="g_trackers_d"></p></div><div id="g-trackers"></div></div>
+          <div class="card anim">
+            <div class="gh"><h3 data-t="g_custom"></h3><p data-t="g_custom_d"></p></div>
+            <div id="g-custom"></div>
+            <div class="addrow"><input class="inp" id="lName" data-ph="listName" spellcheck="false"><input class="inp mono" id="lUrl" data-ph="listUrl" spellcheck="false"><button class="btn p" id="lAdd"><svg class="i" data-ic="plus"></svg><span data-t="add"></span></button></div>
+            <div class="msg" id="lMsg"></div>
+          </div>
+          <div class="card anim">
+            <div class="gh"><div class="ghi" id="rulesIc"></div><div><h3 data-t="rulesH"></h3><p data-t="rulesD"></p></div></div>
+            <textarea class="inp mono" id="rules" spellcheck="false" data-ph="rulesPh"></textarea>
+            <div class="rowend"><span class="msg o" id="rMsg"></span><button class="btn p" id="rSave" data-t="saveRules"></button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="p-set">
+      <div class="sets">
+        <div class="col">
+          <div class="card anim">
+            <div class="gh"><h3 data-t="serverH"></h3><p data-t="serverD"></p></div>
+            <div id="provs"></div>
+            <div class="custom" id="customBox">
+              <input class="inp mono" id="cUrl" data-ph="customPh" spellcheck="false">
+              <label class="chk"><input type="checkbox" id="cH3"><span data-t="customH3"></span></label>
+              <button class="btn p" id="cSave" data-t="useServer"></button>
+            </div>
+            <div class="msg" id="sMsg"></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card anim" id="keyCard">
+            <div class="gh"><h3 data-t="account"></h3><p data-t="accountD"></p></div>
+            <div class="t" style="margin-bottom:8px;font-size:12.5px"><b data-t="accessKey"></b> <span id="keyHint" class="mono muted"></span></div>
+            <div class="keyrow"><input class="inp mono" id="keyIn" data-ph="keyPh" spellcheck="false"><button class="btn p" id="keySave" data-t="save"></button></div>
+            <div class="msg" id="keyMsg"></div>
+            <div style="display:flex;gap:16px"><a id="getKey" data-t="getKey"></a><a id="rmKey" style="color:var(--muted);font-weight:500" data-t="removeKey"></a></div>
+          </div>
+          <div class="card anim">
+            <div class="ch"><h3 data-t="protectionH"></h3></div>
+            <div class="set"><div class="t"><b data-t="h3"></b><span data-t="h3D"></span></div><button class="sw" id="swH3"></button></div>
+            <div class="set"><div class="t"><b data-t="autostart"></b><span data-t="autostartD"></span></div><button class="sw" id="swAuto"></button></div>
+            <div class="set"><div class="t"><b data-t="restore"></b><span data-t="restoreD"></span></div><button class="btn r" id="restore" data-t="restoreB"></button></div>
+          </div>
+          <div class="card anim">
+            <div class="ch"><h3 data-t="general"></h3></div>
+            <div class="set"><div class="t"><b data-t="theme"></b></div><select class="inp" id="theme"><option value="system" data-t="thSystem"></option><option value="light" data-t="thLight"></option><option value="dark" data-t="thDark"></option></select></div>
+            <div class="set"><div class="t"><b data-t="language"></b></div><select class="inp" id="lang"><option value="en">English</option><option value="lt">Lietuvių</option><option value="ru">Русский</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="zh">中文</option></select></div>
+            <div class="set"><div class="t"><b data-t="bootstrap"></b><span data-t="bootstrapD"></span></div><input class="inp mono" id="boot" style="width:190px" spellcheck="false"></div>
+            <div class="set"><div class="t"><b data-t="clear"></b><span data-t="clearD"></span></div><button class="btn" id="clr"><svg class="i" data-ic="trash-2"></svg><span data-t="clearB"></span></button></div>
+          </div>
+          <div class="card anim">
+            <div class="about"><div class="logo"><svg><use href="#logo"/></svg></div><div><b style="font-size:15px">Skysparkle DNS</b><div class="muted" style="font-size:12px" id="ver"></div></div></div>
+            <div class="links"><a data-url="https://skysparkle.cc">skysparkle.cc</a><a data-url="https://skysparkle.cc/privacy?lang=en" data-t="privacy"></a><a data-url="https://buy.stripe.com/00wcN48ak8ZHgdIghof7i00" data-t="donate"></a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    </div>
+  </div></main>
+    <!-- ONBOARDING -->
+    <div class="ob" id="ob">
+      <div class="obc">
+        <div class="logo"><svg><use href="#logo"/></svg></div>
+        <h2 data-t="obTitle"></h2>
+        <p data-t="obText"></p>
+        <input class="inp" id="obKey" data-ph="keyPh" spellcheck="false">
+        <button class="btn p" id="obGo" data-t="connect"></button>
+        <div class="msg" id="obMsg"></div>
+        <div class="small"><span data-t="noKey"></span> <a id="obGet" data-t="getKeyFree"></a></div>
+        <div class="small"><a id="obOther" data-t="otherServer"></a></div>
+      </div>
+    </div>
+</div>
+
+<script>
+const LU={"trending-down":"<path d=\"M16 17h6v-6\"/><path d=\"m22 17-8.5-8.5-5 5L2 7\"/>","layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","rocket":"<svg class=\"lucide lucide-rocket\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/> <path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09\"/> <path d=\"M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z\"/> <path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05\"/>","house":"<svg class=\"lucide lucide-house\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","activity":"<svg class=\"lucide lucide-activity\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","settings":"<svg class=\"lucide lucide-settings\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/> <circle cx=\"12\" cy=\"12\" r=\"3\"/>","headset":"<svg class=\"lucide lucide-headset\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z\"/> <path d=\"M21 16v2a4 4 0 0 1-4 4h-5\"/>","power":"<svg class=\"lucide lucide-power\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 2v10\"/> <path d=\"M18.4 6.6a9 9 0 1 1-12.77.04\"/>","shield-check":"<svg class=\"lucide lucide-shield-check\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/> <path d=\"m9 12 2 2 4-4\"/>","shield-alert":"<svg class=\"lucide lucide-shield-alert\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/> <path d=\"M12 8v4\"/> <path d=\"M12 16h.01\"/>","shield-off":"<svg class=\"lucide lucide-shield-off\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m2 2 20 20\"/> <path d=\"M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71\"/> <path d=\"M9.309 3.652A12.3 12.3 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a10 10 0 0 1-.08 1.264\"/>","navigation-2":"<svg class=\"lucide lucide-navigation-2\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5.43 20.9a1 1 0 0 1-1.36-1.28l7-17a1 1 0 0 1 1.85 0l7 17a1 1 0 0 1-1.35 1.28l-5.28-2.5a3 3 0 0 0-2.58 0z\"/>","lock":"<svg class=\"lucide lucide-lock\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","ban":"<svg class=\"lucide lucide-ban\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M4.929 4.929 19.07 19.071\"/>","monitor":"<svg class=\"lucide lucide-monitor\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/> <line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/> <line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","server":"<svg class=\"lucide lucide-server\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\" ry=\"2\"/> <rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" ry=\"2\"/> <line x1=\"6\" x2=\"6.01\" y1=\"6\" y2=\"6\"/> <line x1=\"6\" x2=\"6.01\" y1=\"18\" y2=\"18\"/>","zap":"<svg class=\"lucide lucide-zap\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/>","globe":"<svg class=\"lucide lucide-globe\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/> <path d=\"M2 12h20\"/>","chevron-right":"<svg class=\"lucide lucide-chevron-right\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m9 18 6-6-6-6\"/>","chevron-down":"<svg class=\"lucide lucide-chevron-down\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m6 9 6 6 6-6\"/>","check":"<svg class=\"lucide lucide-check\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M20 6 9 17l-5-5\"/>","megaphone":"<svg class=\"lucide lucide-megaphone\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/> <path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/> <path d=\"M8 6v8\"/>","chart-no-axes-column":"<svg class=\"lucide lucide-chart-no-axes-column\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 21v-6\"/> <path d=\"M12 21V3\"/> <path d=\"M19 21V9\"/>","radar":"<svg class=\"lucide lucide-radar\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\"/> <path d=\"M4 6h.01\"/> <path d=\"M2.29 9.62a10 10 0 1 0 19.02-1.27\"/> <path d=\"M16.24 7.76a6 6 0 1 0-8.01 8.91\"/> <path d=\"M12 18h.01\"/> <path d=\"M17.99 11.66a6 6 0 0 1-2.22 5.01\"/> <circle cx=\"12\" cy=\"12\" r=\"2\"/> <path d=\"m13.41 10.59 5.66-5.66\"/>","crosshair":"<svg class=\"lucide lucide-crosshair\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\"/> <line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\"/> <line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\"/> <line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\"/> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\"/>","share-2":"<svg class=\"lucide lucide-share-2\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"18\" cy=\"5\" r=\"3\"/> <circle cx=\"6\" cy=\"12\" r=\"3\"/> <circle cx=\"18\" cy=\"19\" r=\"3\"/> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>","bug":"<svg class=\"lucide lucide-bug\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 20v-9\"/> <path d=\"M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z\"/> <path d=\"M14.12 3.88 16 2\"/> <path d=\"M21 21a4 4 0 0 0-3.81-4\"/> <path d=\"M21 5a4 4 0 0 1-3.55 3.97\"/> <path d=\"M22 13h-4\"/> <path d=\"M3 21a4 4 0 0 1 3.81-4\"/> <path d=\"M3 5a4 4 0 0 0 3.55 3.97\"/> <path d=\"M6 13H2\"/> <path d=\"m8 2 1.88 1.88\"/> <path d=\"M9 7.13V6a3 3 0 1 1 6 0v1.13\"/>","cookie":"<svg class=\"lucide lucide-cookie\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M11 17h.01\"/> <path d=\"M11.496 2c.324-.016.558.292.529.615a4 4 0 0 0 4.235 4.368.713.713 0 0 1 .758.757 4 4 0 0 0 4.366 4.237c.323-.03.63.204.614.527a10 10 0 0 1-2.915 6.566A1 1 0 1 1 4.93 4.918 10 10 0 0 1 11.496 2\"/> <path d=\"M12 12h.01\"/> <path d=\"M16 16h.01\"/> <path d=\"M16 3h.01\"/> <path d=\"M21 4h.01\"/> <path d=\"M21 8h.01\"/> <path d=\"M7 14h.01\"/> <path d=\"M9 8h.01\"/>","search":"<svg class=\"lucide lucide-search\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m21 21-4.34-4.34\"/> <circle cx=\"11\" cy=\"11\" r=\"8\"/>","pause":"<svg class=\"lucide lucide-pause\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/> <rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","play":"<svg class=\"lucide lucide-play\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","refresh-cw":"<svg class=\"lucide lucide-refresh-cw\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/> <path d=\"M21 3v5h-5\"/> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/> <path d=\"M8 16H3v5\"/>","key-round":"<svg class=\"lucide lucide-key-round\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","trash-2":"<svg class=\"lucide lucide-trash-2\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M10 11v6\"/> <path d=\"M14 11v6\"/> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/> <path d=\"M3 6h18\"/> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","list-checks":"<svg class=\"lucide lucide-list-checks\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M13 5h8\"/> <path d=\"M13 12h8\"/> <path d=\"M13 19h8\"/> <path d=\"m3 17 2 2 4-4\"/> <path d=\"m3 7 2 2 4-4\"/>","circle-help":"<svg class=\"lucide lucide-circle-help\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\"/> <path d=\"M12 17h.01\"/>","gauge":"<svg class=\"lucide lucide-gauge\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m12 14 4-4\"/> <path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","list-plus":"<svg class=\"lucide lucide-list-plus\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16 5H3\"/> <path d=\"M11 12H3\"/> <path d=\"M16 19H3\"/> <path d=\"M18 9v6\"/> <path d=\"M21 12h-6\"/>","fingerprint":"<svg class=\"lucide lucide-fingerprint\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\"/> <path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\"/> <path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\"/> <path d=\"M2 12a10 10 0 0 1 18-6\"/> <path d=\"M2 16h.01\"/> <path d=\"M21.8 16c.2-2 .131-5.354 0-6\"/> <path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\"/> <path d=\"M8.65 22c.21-.66.45-1.32.57-2\"/> <path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\"/>","scan-eye":"<svg class=\"lucide lucide-scan-eye\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/> <circle cx=\"12\" cy=\"12\" r=\"1\"/> <path d=\"M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0\"/>","shield-ban":"<svg class=\"lucide lucide-shield-ban\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/> <path d=\"m4.243 5.21 14.39 12.472\"/>","link":"<svg class=\"lucide lucide-link\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13\"/> <path d=\"m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11\"/> <path d=\"m9 15 6-6\"/>","pencil-line":"<svg class=\"lucide lucide-pencil-line\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M13 21h8\"/> <path d=\"m15 5 4 4\"/> <path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>","plus":"<svg class=\"lucide lucide-plus\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 12h14\"/> <path d=\"M12 5v14\"/>","x":"<svg class=\"lucide lucide-x\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>","download":"<svg class=\"lucide lucide-download\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 15V3\"/> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/> <path d=\"m7 10 5 5 5-5\"/>","layers":"<svg class=\"lucide lucide-layers\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/> <path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/> <path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","smartphone":"<svg class=\"lucide lucide-smartphone\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/> <path d=\"M12 18h.01\"/>","eye-off":"<svg class=\"lucide lucide-eye-off\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\"/> <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/> <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/> <path d=\"m2 2 20 20\"/>","server-cog":"<svg class=\"lucide lucide-server-cog\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m10.852 14.772-.383.923\"/> <path d=\"M13.148 14.772a3 3 0 1 0-2.296-5.544l-.383-.923\"/> <path d=\"m13.148 9.228.383-.923\"/> <path d=\"m13.53 15.696-.382-.924a3 3 0 1 1-2.296-5.544\"/> <path d=\"m14.772 10.852.923-.383\"/> <path d=\"m14.772 13.148.923.383\"/> <path d=\"M4.5 10H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-.5\"/> <path d=\"M4.5 14H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-.5\"/> <path d=\"M6 18h.01\"/> <path d=\"M6 6h.01\"/> <path d=\"m9.228 10.852-.923-.383\"/> <path d=\"m9.228 13.148-.923.383\"/>","wifi":"<svg class=\"lucide lucide-wifi\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 20h.01\"/> <path d=\"M2 8.82a15 15 0 0 1 20 0\"/> <path d=\"M5 12.859a10 10 0 0 1 14 0\"/> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/>","external-link":"<svg class=\"lucide lucide-external-link\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M15 3h6v6\"/> <path d=\"M10 14 21 3\"/> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","sparkles":"<svg class=\"lucide lucide-sparkles\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/> <path d=\"M20 2v4\"/> <path d=\"M22 4h-4\"/> <circle cx=\"4\" cy=\"20\" r=\"2\"/>","info":"<svg class=\"lucide lucide-info\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M12 16v-4\"/> <path d=\"M12 8h.01\"/>"};
+const I18N = {
+en:{protOn:"Protection on",protOff:"Protection off",inLog:"In the log",all:"All",cats:"Categories",domainsB:"Blocked domains",listsOn:"Lists on",health:"Protection health",hGood:"Good",hFair:"Fair",hOff:"Off",attn:"Needs attention: {n}",allSet:"Everything is set up.",ofAll:"of all requests",topBlocked:"Most blocked",viewAll:"View all",category:"Category",times:"Times",part:"Part",details:"Details",status:"Status",sources:"Sources",theme:"Theme",thSystem:"System",thLight:"Light",thDark:"Dark",chartH:"Requests and blocked",help:"Help",
+dashboard:"Dashboard",activity:"Activity",blocklists:"Blocklists",settings:"Settings",
+last24:"Last 24 hours",last7:"Last 7 days",requests:"Requests",encrypted:"Encrypted",blocked:"Blocked",
+avgtime:"Avg. time",avgdesc:"How long the DNS server takes to answer on average. Lower means pages start loading sooner.",
+connection:"Connection",suggest:"Security suggestions",recentBlocked:"Recent blocked domains",
+allGood:"All is good!",allGoodS:"This computer is protected — every DNS request is encrypted.",turnOff:"Turn off",
+offT:"Protection is off",offS:"DNS requests leave this computer unencrypted, and nothing is blocked.",turnOn:"Turn on",
+waitT:"One moment…",waitS:"Applying network settings. This takes a few seconds.",errT:"Couldn't turn protection on",
+e_no_key:"Skysparkle needs your personal access key. Add it in Settings or pick another server.",
+e_bad_url:"The server address must start with https:// — for example https://dns.example.org/dns-query.",
+e_bad_server:"The server answered, but not at this address. Check the path (usually /dns-query).",
+e_port_busy:"Another program already uses DNS port 53 (often Docker or Internet Connection Sharing). Close it and try again.",
+e_bad_key:"The server didn't accept this key. Copy it again from your Skysparkle account.",
+e_limit:"You've used this month's free requests. Upgrade your plan or wait until next month.",
+e_network:"Can't reach the DNS server. Check your internet connection or choose another server.",
+e_sys:"Windows didn't allow the DNS settings to change. Restart the app as administrator.",
+e_bad_format:"That doesn't look like a key. A key has 24 letters and digits.",e_bad_ip:"Enter IP addresses separated by commas, for example 9.9.9.9, 149.112.112.112.",
+keyOk:"Key accepted",ms_:"ms",thisPc:"This computer",active:"Active",disabled:"Off",cache:"Cache",entries:"entries",hit:"answered instantly",
+domains:"domains",rulesN:"own rules",
+s1t:"Turn on a blocklist",s1d:"Blocklists stop ads, trackers and malware before they load. HaGeZi Pro is a good start.",s1a:"Open blocklists",
+s2t:"Start with Windows",s2d:"Stay protected after every restart without opening the app.",s2a:"Enable autostart",
+s3t:"Check your browser",s3d:"Chrome, Edge and Firefox may use their own secure DNS and skip this app. Turn off “Use secure DNS” in the browser settings.",s3a:"Got it",
+s4t:"Faster with HTTP/3",s4d:"Your server supports HTTP/3 (QUIC). It connects faster and copes better with weak Wi-Fi.",s4a:"Turn on HTTP/3",
+s0t:"You're all set",s0d:"Protection is on and every recommendation is applied.",
+noBlocked:"Nothing blocked yet. Blocked ads and trackers will show up here.",blockedS:"Blocked",
+c_ads:"Ads",c_analytics:"Analytics",c_telemetry:"Telemetry",c_tracking:"Tracking",c_social:"Social",c_threat:"Threat",c_other:"Other",c_rules:"Your rule",
+search:"Search a domain…",pause:"Pause",resume:"Resume",time:"Time",domain:"Domain",type:"Type",result:"Result",ms:"Time, ms",
+ok:"Answered",cacheS:"From cache",errorS:"Failed",noLog:"No requests yet. Open any website and they will appear here.",
+activityD:"Every DNS request this computer makes, newest first. Only the last 1000 are kept, and only on this computer.",
+blocklistsD:"Blocklists run right on this computer: a blocked domain never reaches any server. Lists update themselves once a day.",
+updateAll:"Update all",
+g_main:"Main lists",g_main_d:"Ads, trackers and malware in one list. Pick one — bigger lists block more, but may break a site now and then.",
+g_security:"Security",g_security_d:"Extra protection against scams, phishing and ways to get around the filter.",
+g_trackers:"Device and app trackers",g_trackers_d:"Telemetry that devices and apps send home. Turn on the ones you use.",
+g_content:"Content",g_content_d:"Block whole categories of websites, for example on a family computer.",
+g_custom:"Your lists",g_custom_d:"Add any list by its address. Supported formats: hosts, plain domains and adblock.",
+listName:"Name (optional)",listUrl:"https://example.org/list.txt",add:"Add",
+rulesH:"Your rules",rulesD:"One domain per line. A domain also blocks its subdomains. Start a line with @@ to always allow a domain, # for a comment.",
+rulesPh:"ads.example.com\n@@shop.example.com\n# my notes",saveRules:"Save rules",saved:"Saved",
+notLoaded:"not downloaded yet",downloading:"downloading…",upd:"updated",
+l_hz_light:"Small and safe. Blocks the most common ads and trackers and almost never breaks sites.",
+l_hz_multi:"Balanced everyday list for ads, trackers, malware and scams.",
+l_hz_pro:"Recommended. Stronger protection with very few side effects.",
+l_hz_proplus:"Aggressive. Blocks more, so an occasional site may need an exception.",
+l_hz_ultimate:"Maximum blocking. For experienced users who are ready to add exceptions.",
+l_oisd_small:"Compact list that focuses on not breaking anything.",
+l_oisd_big:"Large, carefully maintained list of ads, trackers and malware.",
+l_stevenblack:"Classic hosts file merged from many trusted sources.",
+l_hz_tif:"Threat intelligence: malware, phishing, scams and botnets from many feeds.",
+l_hz_fake:"Fake shops, fake support and other scam sites.",
+l_hz_popup:"Annoying pop-up and redirect ads.",
+l_hz_bypass:"Blocks public DoH, VPN and proxy services that could get around this filter.",
+l_hz_winoffice:"Windows and Microsoft Office telemetry.",l_hz_apple:"Telemetry of Apple devices.",l_hz_samsung:"Telemetry of Samsung devices and TVs.",
+l_hz_xiaomi:"Telemetry of Xiaomi devices.",l_hz_huawei:"Telemetry of Huawei devices.",l_hz_amazon:"Amazon devices (Echo, Fire TV, Kindle).",l_hz_tiktok:"TikTok tracking. Note: TikTok itself may stop working.",
+l_hz_gambling:"Casinos, betting and other gambling sites.",l_hz_nsfw:"Adult content.",l_hz_social:"Social networks such as Facebook, Instagram and TikTok.",
+serverH:"DNS server",serverD:"Where your requests go. Every server here is run by an independent organisation, not by an ad or cloud company.",
+custom:"Your own server",customD:"Any DNS-over-HTTPS address",customPh:"https://dns.example.org/dns-query",customH3:"Server supports HTTP/3",useServer:"Use this server",
+k_nonprofit:"non-profit",k_community:"community",k_independent:"independent",f_none:"no filtering",f_malware:"blocks malware",needsKey:"personal key",
+cc_LT:"Lithuania",cc_CH:"Switzerland",cc_AT:"Austria",cc_LU:"Luxembourg",cc_DE:"Germany",cc_DK:"Denmark",cc_GR:"Greece",cc_CA:"Canada",
+account:"Skysparkle account",accountD:"Your personal key connects this computer to the Skysparkle server. One key works on several devices.",
+accessKey:"Access key",keyPh:"Paste your key or the whole address",save:"Save",getKey:"Get a key on skysparkle.cc",removeKey:"Remove key",
+protectionH:"Protection",protection:"Encrypted DNS",protectionD:"Send every DNS request of this computer through the chosen server over HTTPS.",
+h3:"HTTP/3 (QUIC)",h3D:"Faster connection when the server supports it. If the network blocks it, the app quietly uses HTTP/2.",
+autostart:"Start with Windows",autostartD:"Turn protection on automatically after you sign in to Windows.",
+restore:"Restore network settings",restoreD:"Turn protection off and give Windows back the DNS servers it had before.",restoreB:"Restore",
+general:"General",language:"Language",bootstrap:"Bootstrap DNS",bootstrapD:"Only used to find the DNS server itself by name.",
+clear:"Statistics",clearD:"Delete the history, charts and blocked-domain list.",clearB:"Clear",
+donate:"Support the project",privacy:"Privacy policy",version:"Version",trayNote:"Closing the window keeps protection running in the tray.",
+obTitle:"Welcome to Skysparkle",obText:"Paste the personal key from your Skysparkle account, and every DNS request of this computer will be encrypted.",
+connect:"Connect",noKey:"No key yet?",getKeyFree:"Get one for free",otherServer:"Use another DNS server",
+now:"just now",minAgo:"min ago",hAgo:"h ago",dAgo:"d ago",on:"on",off:"off"},
+
+lt:{protOn:"Apsauga įjungta",protOff:"Apsauga išjungta",inLog:"Žurnale",all:"Visi",cats:"Kategorijos",domainsB:"Blokuojami domenai",listsOn:"Įjungti sąrašai",health:"Apsaugos būklė",hGood:"Gera",hFair:"Vidutinė",hOff:"Išjungta",attn:"Reikia dėmesio: {n}",allSet:"Viskas nustatyta.",ofAll:"visų užklausų",topBlocked:"Dažniausiai blokuojami",viewAll:"Visi",category:"Kategorija",times:"Kartai",part:"Dalis",details:"Informacija",status:"Būsena",sources:"Šaltiniai",theme:"Tema",thSystem:"Sistemos",thLight:"Šviesi",thDark:"Tamsi",chartH:"Užklausos ir blokavimai",help:"Pagalba",
+dashboard:"Skydelis",activity:"Veikla",blocklists:"Blokavimo sąrašai",settings:"Nustatymai",
+last24:"Paskutinės 24 val.",last7:"Paskutinės 7 dienos",requests:"Užklausos",encrypted:"Šifruota",blocked:"Užblokuota",
+avgtime:"Vid. laikas",avgdesc:"Kiek vidutiniškai užtrunka DNS serverio atsakymas. Kuo mažiau, tuo greičiau pradeda krautis puslapiai.",
+connection:"Ryšys",suggest:"Saugumo patarimai",recentBlocked:"Neseniai užblokuoti domenai",
+allGood:"Viskas gerai!",allGoodS:"Šis kompiuteris apsaugotas — kiekviena DNS užklausa šifruojama.",turnOff:"Išjungti",
+offT:"Apsauga išjungta",offS:"DNS užklausos iš šio kompiuterio siunčiamos nešifruotos, niekas neblokuojama.",turnOn:"Įjungti",
+waitT:"Akimirką…",waitS:"Taikomi tinklo nustatymai. Tai užtruks kelias sekundes.",errT:"Nepavyko įjungti apsaugos",
+e_no_key:"Skysparkle reikia jūsų asmeninio prieigos rakto. Įveskite jį nustatymuose arba pasirinkite kitą serverį.",
+e_bad_url:"Serverio adresas turi prasidėti https://, pvz., https://dns.example.org/dns-query.",
+e_bad_server:"Serveris atsakė, bet ne šiuo adresu. Patikrinkite kelią (dažniausiai /dns-query).",
+e_port_busy:"DNS prievadą 53 jau naudoja kita programa (dažnai Docker arba interneto ryšio bendrinimas). Uždarykite ją ir bandykite dar kartą.",
+e_bad_key:"Serveris nepriėmė šio rakto. Nukopijuokite jį iš savo Skysparkle paskyros dar kartą.",
+e_limit:"Išnaudojote šio mėnesio nemokamas užklausas. Pakeiskite planą arba palaukite kito mėnesio.",
+e_network:"Nepavyksta pasiekti DNS serverio. Patikrinkite interneto ryšį arba pasirinkite kitą serverį.",
+e_sys:"Windows neleido pakeisti DNS nustatymų. Paleiskite programą kaip administratorius.",
+e_bad_format:"Tai nepanašu į raktą. Raktą sudaro 24 raidės ir skaitmenys.",e_bad_ip:"Įveskite IP adresus, atskirtus kableliais, pvz., 9.9.9.9, 149.112.112.112.",
+keyOk:"Raktas priimtas",ms_:"ms",thisPc:"Šis kompiuteris",active:"Aktyvus",disabled:"Išjungta",cache:"Podėlis",entries:"įrašų",hit:"atsakyta akimirksniu",
+domains:"domenų",rulesN:"savų taisyklių",
+s1t:"Įjunkite blokavimo sąrašą",s1d:"Sąrašai sustabdo reklamas, sekiklius ir kenkėjiškas svetaines dar prieš joms įsikraunant. Pradžiai tinka HaGeZi Pro.",s1a:"Atidaryti sąrašus",
+s2t:"Paleisti kartu su Windows",s2d:"Likite apsaugoti po kiekvieno paleidimo, net neatidarę programos.",s2a:"Įjungti automatinį paleidimą",
+s3t:"Patikrinkite naršyklę",s3d:"Chrome, Edge ir Firefox gali naudoti savo saugų DNS ir apeiti šią programą. Naršyklės nustatymuose išjunkite „Naudoti saugų DNS“.",s3a:"Supratau",
+s4t:"Greičiau su HTTP/3",s4d:"Jūsų serveris palaiko HTTP/3 (QUIC). Jis jungiasi greičiau ir geriau veikia esant silpnam Wi-Fi.",s4a:"Įjungti HTTP/3",
+s0t:"Viskas paruošta",s0d:"Apsauga įjungta, visi patarimai pritaikyti.",
+noBlocked:"Kol kas nieko neužblokuota. Užblokuotos reklamos ir sekikliai atsiras čia.",blockedS:"Užblokuota",
+c_ads:"Reklama",c_analytics:"Analitika",c_telemetry:"Telemetrija",c_tracking:"Sekimas",c_social:"Socialiniai tinklai",c_threat:"Grėsmė",c_other:"Kita",c_rules:"Jūsų taisyklė",
+search:"Ieškoti domeno…",pause:"Pristabdyti",resume:"Tęsti",time:"Laikas",domain:"Domenas",type:"Tipas",result:"Rezultatas",ms:"Laikas, ms",
+ok:"Atsakyta",cacheS:"Iš podėlio",errorS:"Klaida",noLog:"Užklausų dar nėra. Atidarykite bet kurią svetainę ir jos atsiras čia.",
+activityD:"Visos šio kompiuterio DNS užklausos, naujausios viršuje. Saugomos tik paskutinės 1000 ir tik šiame kompiuteryje.",
+blocklistsD:"Sąrašai veikia pačiame kompiuteryje: užblokuotas domenas nepasiekia jokio serverio. Sąrašai atsinaujina kartą per dieną.",
+updateAll:"Atnaujinti visus",
+g_main:"Pagrindiniai sąrašai",g_main_d:"Reklamos, sekikliai ir kenkėjiškos svetainės viename sąraše. Pasirinkite vieną — didesni blokuoja daugiau, bet kartais gali sutrikdyti svetainę.",
+g_security:"Saugumas",g_security_d:"Papildoma apsauga nuo sukčių, sukčiavimo svetainių ir filtro apėjimo.",
+g_trackers:"Įrenginių ir programų sekikliai",g_trackers_d:"Telemetrija, kurią siunčia įrenginiai ir programos. Įjunkite tuos, kuriuos naudojate.",
+g_content:"Turinys",g_content_d:"Blokuokite ištisas svetainių kategorijas, pvz., šeimos kompiuteryje.",
+g_custom:"Jūsų sąrašai",g_custom_d:"Pridėkite bet kurį sąrašą pagal adresą. Formatai: hosts, paprasti domenai ir adblock.",
+listName:"Pavadinimas (nebūtina)",listUrl:"https://example.org/list.txt",add:"Pridėti",
+rulesH:"Jūsų taisyklės",rulesD:"Vienas domenas eilutėje; jis blokuoja ir subdomenus. @@ eilutės pradžioje — visada leisti, # — komentaras.",
+rulesPh:"ads.example.com\n@@shop.example.com\n# mano pastabos",saveRules:"Išsaugoti taisykles",saved:"Išsaugota",
+notLoaded:"dar neatsisiųsta",downloading:"atsisiunčiama…",upd:"atnaujinta",
+l_hz_light:"Mažas ir saugus. Blokuoja dažniausias reklamas ir sekiklius, beveik nieko nesugadina.",
+l_hz_multi:"Subalansuotas kasdienis sąrašas reklamoms, sekikliams, kenkėjams ir sukčiams.",
+l_hz_pro:"Rekomenduojama. Stipresnė apsauga su labai mažai šalutinių poveikių.",
+l_hz_proplus:"Agresyvus. Blokuoja daugiau, todėl kartais svetainei prireiks išimties.",
+l_hz_ultimate:"Didžiausias blokavimas. Patyrusiems naudotojams, pasiruošusiems pridėti išimčių.",
+l_oisd_small:"Kompaktiškas sąrašas, kuriam svarbiausia nieko nesugadinti.",
+l_oisd_big:"Didelis, kruopščiai prižiūrimas reklamų, sekiklių ir kenkėjų sąrašas.",
+l_stevenblack:"Klasikinis hosts failas iš daugelio patikimų šaltinių.",
+l_hz_tif:"Grėsmių žvalgyba: kenkėjai, sukčiavimas, apgavystės ir botnetai iš daugelio šaltinių.",
+l_hz_fake:"Netikros parduotuvės, netikra pagalba ir kitos apgavystės.",
+l_hz_popup:"Įkyrios iššokančios reklamos ir peradresavimai.",
+l_hz_bypass:"Blokuoja viešus DoH, VPN ir tarpinius serverius, kuriais galima apeiti filtrą.",
+l_hz_winoffice:"Windows ir Microsoft Office telemetrija.",l_hz_apple:"Apple įrenginių telemetrija.",l_hz_samsung:"Samsung įrenginių ir televizorių telemetrija.",
+l_hz_xiaomi:"Xiaomi įrenginių telemetrija.",l_hz_huawei:"Huawei įrenginių telemetrija.",l_hz_amazon:"Amazon įrenginiai (Echo, Fire TV, Kindle).",l_hz_tiktok:"TikTok sekimas. Pastaba: pats TikTok gali nustoti veikti.",
+l_hz_gambling:"Kazino, lažybos ir kiti azartiniai lošimai.",l_hz_nsfw:"Suaugusiesiems skirtas turinys.",l_hz_social:"Socialiniai tinklai, pvz., Facebook, Instagram ir TikTok.",
+serverH:"DNS serveris",serverD:"Kur keliauja jūsų užklausos. Visus šiuos serverius valdo nepriklausomos organizacijos, ne reklamos ar debesų bendrovės.",
+custom:"Savas serveris",customD:"Bet koks DNS-over-HTTPS adresas",customPh:"https://dns.example.org/dns-query",customH3:"Serveris palaiko HTTP/3",useServer:"Naudoti šį serverį",
+k_nonprofit:"ne pelno",k_community:"bendruomenė",k_independent:"nepriklausomas",f_none:"be filtravimo",f_malware:"blokuoja kenkėjus",needsKey:"asmeninis raktas",
+cc_LT:"Lietuva",cc_CH:"Šveicarija",cc_AT:"Austrija",cc_LU:"Liuksemburgas",cc_DE:"Vokietija",cc_DK:"Danija",cc_GR:"Graikija",cc_CA:"Kanada",
+account:"Skysparkle paskyra",accountD:"Asmeninis raktas sujungia šį kompiuterį su Skysparkle serveriu. Vienas raktas tinka keliems įrenginiams.",
+accessKey:"Prieigos raktas",keyPh:"Įklijuokite raktą arba visą adresą",save:"Išsaugoti",getKey:"Gauti raktą skysparkle.cc",removeKey:"Pašalinti raktą",
+protectionH:"Apsauga",protection:"Šifruotas DNS",protectionD:"Siųsti kiekvieną šio kompiuterio DNS užklausą per pasirinktą serverį HTTPS ryšiu.",
+h3:"HTTP/3 (QUIC)",h3D:"Greitesnis ryšys, kai serveris jį palaiko. Jei tinklas jį blokuoja, programa tyliai naudoja HTTP/2.",
+autostart:"Paleisti kartu su Windows",autostartD:"Automatiškai įjungti apsaugą prisijungus prie Windows.",
+restore:"Atkurti tinklo nustatymus",restoreD:"Išjungti apsaugą ir grąžinti Windows ankstesnius DNS serverius.",restoreB:"Atkurti",
+general:"Bendra",language:"Kalba",bootstrap:"Pradinis DNS",bootstrapD:"Naudojamas tik pačiam DNS serveriui surasti pagal pavadinimą.",
+clear:"Statistika",clearD:"Ištrinti istoriją, grafikus ir užblokuotų domenų sąrašą.",clearB:"Išvalyti",
+donate:"Paremti projektą",privacy:"Privatumo politika",version:"Versija",trayNote:"Uždarius langą apsauga toliau veikia sistemos dėkle.",
+obTitle:"Sveiki atvykę į Skysparkle",obText:"Įklijuokite asmeninį raktą iš savo Skysparkle paskyros, ir kiekviena šio kompiuterio DNS užklausa bus šifruojama.",
+connect:"Prisijungti",noKey:"Dar neturite rakto?",getKeyFree:"Gaukite nemokamai",otherServer:"Naudoti kitą DNS serverį",
+now:"ką tik",minAgo:"min. prieš",hAgo:"val. prieš",dAgo:"d. prieš",on:"įjungta",off:"išjungta"},
+
+ru:{protOn:"Защита включена",protOff:"Защита выключена",inLog:"В журнале",all:"Все",cats:"Категории",domainsB:"Блокируемых доменов",listsOn:"Включено списков",health:"Состояние защиты",hGood:"Хорошо",hFair:"Средне",hOff:"Выключено",attn:"Требует внимания: {n}",allSet:"Всё настроено.",ofAll:"от всех запросов",topBlocked:"Чаще всего блокируются",viewAll:"Все",category:"Категория",times:"Раз",part:"Компонент",details:"Подробности",status:"Статус",sources:"Источники",theme:"Тема",thSystem:"Как в системе",thLight:"Светлая",thDark:"Тёмная",chartH:"Запросы и блокировки",help:"Помощь",
+dashboard:"Панель",activity:"Активность",blocklists:"Блок-листы",settings:"Настройки",
+last24:"За 24 часа",last7:"За 7 дней",requests:"Запросы",encrypted:"Зашифровано",blocked:"Заблокировано",
+avgtime:"Ср. время",avgdesc:"Сколько в среднем DNS-сервер тратит на ответ. Чем меньше, тем быстрее начинают открываться страницы.",
+connection:"Подключение",suggest:"Рекомендации",recentBlocked:"Недавно заблокированные",
+allGood:"Всё хорошо!",allGoodS:"Компьютер защищён — каждый DNS-запрос шифруется.",turnOff:"Выключить",
+offT:"Защита выключена",offS:"DNS-запросы уходят с компьютера в открытом виде, ничего не блокируется.",turnOn:"Включить",
+waitT:"Секунду…",waitS:"Применяю сетевые настройки. Это займёт несколько секунд.",errT:"Не удалось включить защиту",
+e_no_key:"Для Skysparkle нужен личный ключ доступа. Добавьте его в настройках или выберите другой сервер.",
+e_bad_url:"Адрес сервера должен начинаться с https://, например https://dns.example.org/dns-query.",
+e_bad_server:"Сервер ответил, но не по этому адресу. Проверьте путь (обычно /dns-query).",
+e_port_busy:"DNS-порт 53 уже занят другой программой (часто это Docker или общий доступ к интернету). Закройте её и попробуйте снова.",
+e_bad_key:"Сервер не принял этот ключ. Скопируйте его ещё раз из аккаунта Skysparkle.",
+e_limit:"Бесплатные запросы на этот месяц закончились. Смените тариф или дождитесь следующего месяца.",
+e_network:"Нет связи с DNS-сервером. Проверьте интернет или выберите другой сервер.",
+e_sys:"Windows не разрешила изменить настройки DNS. Запустите программу от имени администратора.",
+e_bad_format:"Это не похоже на ключ. Ключ — это 24 буквы и цифры.",e_bad_ip:"Введите IP-адреса через запятую, например 9.9.9.9, 149.112.112.112.",
+keyOk:"Ключ принят",ms_:"мс",thisPc:"Этот компьютер",active:"Активно",disabled:"Выключено",cache:"Кэш",entries:"записей",hit:"ответов мгновенно",
+domains:"доменов",rulesN:"своих правил",
+s1t:"Включите блок-лист",s1d:"Блок-листы останавливают рекламу, трекеры и вредоносные сайты ещё до загрузки. Для начала подойдёт HaGeZi Pro.",s1a:"Открыть блок-листы",
+s2t:"Запуск вместе с Windows",s2d:"Защита будет работать после каждой перезагрузки, даже если не открывать программу.",s2a:"Включить автозапуск",
+s3t:"Проверьте браузер",s3d:"Chrome, Edge и Firefox могут использовать свой безопасный DNS в обход программы. Выключите в настройках браузера «Использовать безопасный DNS».",s3a:"Понятно",
+s4t:"Быстрее с HTTP/3",s4d:"Ваш сервер поддерживает HTTP/3 (QUIC): соединение быстрее и устойчивее на слабом Wi-Fi.",s4a:"Включить HTTP/3",
+s0t:"Всё настроено",s0d:"Защита включена, все рекомендации выполнены.",
+noBlocked:"Пока ничего не заблокировано. Здесь появятся заблокированные реклама и трекеры.",blockedS:"Заблокирован",
+c_ads:"Реклама",c_analytics:"Аналитика",c_telemetry:"Телеметрия",c_tracking:"Трекинг",c_social:"Соцсети",c_threat:"Угроза",c_other:"Другое",c_rules:"Ваше правило",
+search:"Поиск домена…",pause:"Пауза",resume:"Продолжить",time:"Время",domain:"Домен",type:"Тип",result:"Результат",ms:"Время, мс",
+ok:"Ответ",cacheS:"Из кэша",errorS:"Ошибка",noLog:"Запросов пока нет. Откройте любой сайт — они появятся здесь.",
+activityD:"Все DNS-запросы этого компьютера, новые сверху. Хранятся только последние 1000 и только на этом компьютере.",
+blocklistsD:"Блок-листы работают прямо на компьютере: заблокированный домен не уходит ни на какой сервер. Списки обновляются сами раз в сутки.",
+updateAll:"Обновить все",
+g_main:"Основные списки",g_main_d:"Реклама, трекеры и вредоносные сайты в одном списке. Выберите один — большие блокируют больше, но изредка ломают сайты.",
+g_security:"Безопасность",g_security_d:"Дополнительная защита от мошенников, фишинга и способов обойти фильтр.",
+g_trackers:"Трекеры устройств и приложений",g_trackers_d:"Телеметрия, которую устройства и программы отправляют производителю. Включите те, которыми пользуетесь.",
+g_content:"Контент",g_content_d:"Блокировка целых категорий сайтов, например на семейном компьютере.",
+g_custom:"Ваши списки",g_custom_d:"Добавьте любой список по адресу. Форматы: hosts, простые домены и adblock.",
+listName:"Название (необязательно)",listUrl:"https://example.org/list.txt",add:"Добавить",
+rulesH:"Ваши правила",rulesD:"Один домен на строку, он блокирует и поддомены. @@ в начале строки — всегда разрешать, # — комментарий.",
+rulesPh:"ads.example.com\n@@shop.example.com\n# мои заметки",saveRules:"Сохранить правила",saved:"Сохранено",
+notLoaded:"ещё не скачан",downloading:"скачивается…",upd:"обновлён",
+l_hz_light:"Маленький и безопасный. Блокирует самую частую рекламу и трекеры, почти ничего не ломает.",
+l_hz_multi:"Сбалансированный список на каждый день: реклама, трекеры, вредоносные сайты и мошенники.",
+l_hz_pro:"Рекомендуем. Сильная защита почти без побочных эффектов.",
+l_hz_proplus:"Агрессивный. Блокирует больше, иногда сайту понадобится исключение.",
+l_hz_ultimate:"Максимальная блокировка. Для опытных, кто готов добавлять исключения.",
+l_oisd_small:"Компактный список, главное для которого — ничего не сломать.",
+l_oisd_big:"Большой и тщательно поддерживаемый список рекламы, трекеров и вредоносных сайтов.",
+l_stevenblack:"Классический hosts-файл, собранный из многих проверенных источников.",
+l_hz_tif:"Данные об угрозах: вредоносные программы, фишинг, мошенничество и ботнеты из многих источников.",
+l_hz_fake:"Поддельные магазины, фальшивая техподдержка и другие мошеннические сайты.",
+l_hz_popup:"Навязчивая всплывающая реклама и редиректы.",
+l_hz_bypass:"Блокирует публичные DoH, VPN и прокси, через которые можно обойти фильтр.",
+l_hz_winoffice:"Телеметрия Windows и Microsoft Office.",l_hz_apple:"Телеметрия устройств Apple.",l_hz_samsung:"Телеметрия устройств и телевизоров Samsung.",
+l_hz_xiaomi:"Телеметрия устройств Xiaomi.",l_hz_huawei:"Телеметрия устройств Huawei.",l_hz_amazon:"Устройства Amazon (Echo, Fire TV, Kindle).",l_hz_tiktok:"Трекинг TikTok. Внимание: сам TikTok может перестать работать.",
+l_hz_gambling:"Казино, ставки и другие азартные игры.",l_hz_nsfw:"Контент для взрослых.",l_hz_social:"Соцсети: Facebook, Instagram, TikTok и другие.",
+serverH:"DNS-сервер",serverD:"Куда уходят ваши запросы. Все серверы здесь держат независимые организации, а не рекламные или облачные компании.",
+custom:"Свой сервер",customD:"Любой адрес DNS-over-HTTPS",customPh:"https://dns.example.org/dns-query",customH3:"Сервер поддерживает HTTP/3",useServer:"Использовать этот сервер",
+k_nonprofit:"некоммерческий",k_community:"сообщество",k_independent:"независимый",f_none:"без фильтрации",f_malware:"блокирует вредоносные",needsKey:"личный ключ",
+cc_LT:"Литва",cc_CH:"Швейцария",cc_AT:"Австрия",cc_LU:"Люксембург",cc_DE:"Германия",cc_DK:"Дания",cc_GR:"Греция",cc_CA:"Канада",
+account:"Аккаунт Skysparkle",accountD:"Личный ключ связывает этот компьютер с сервером Skysparkle. Один ключ работает на нескольких устройствах.",
+accessKey:"Ключ доступа",keyPh:"Вставьте ключ или весь адрес",save:"Сохранить",getKey:"Получить ключ на skysparkle.cc",removeKey:"Удалить ключ",
+protectionH:"Защита",protection:"Зашифрованный DNS",protectionD:"Отправлять каждый DNS-запрос компьютера через выбранный сервер по HTTPS.",
+h3:"HTTP/3 (QUIC)",h3D:"Более быстрое соединение, если сервер его поддерживает. Если сеть его блокирует, программа незаметно перейдёт на HTTP/2.",
+autostart:"Запуск вместе с Windows",autostartD:"Включать защиту автоматически после входа в Windows.",
+restore:"Восстановить настройки сети",restoreD:"Выключить защиту и вернуть Windows прежние DNS-серверы.",restoreB:"Восстановить",
+general:"Общие",language:"Язык",bootstrap:"Начальный DNS",bootstrapD:"Нужен только чтобы найти сам DNS-сервер по имени.",
+clear:"Статистика",clearD:"Удалить историю, графики и список заблокированных доменов.",clearB:"Очистить",
+donate:"Поддержать проект",privacy:"Политика конфиденциальности",version:"Версия",trayNote:"После закрытия окна защита продолжает работать в трее.",
+obTitle:"Добро пожаловать в Skysparkle",obText:"Вставьте личный ключ из аккаунта Skysparkle — и каждый DNS-запрос этого компьютера будет зашифрован.",
+connect:"Подключить",noKey:"Нет ключа?",getKeyFree:"Получить бесплатно",otherServer:"Использовать другой DNS-сервер",
+now:"только что",minAgo:"мин назад",hAgo:"ч назад",dAgo:"дн назад",on:"вкл.",off:"выкл."},
+de:{protOn:"Schutz an",protOff:"Schutz aus",inLog:"Im Protokoll",all:"Alle",cats:"Kategorien",domainsB:"Blockierte Domains",listsOn:"Aktive Listen",health:"Schutzstatus",hGood:"Gut",hFair:"Mittel",hOff:"Aus",attn:"Braucht Aufmerksamkeit: {n}",allSet:"Alles ist eingerichtet.",ofAll:"aller Anfragen",topBlocked:"Am häufigsten blockiert",viewAll:"Alle",category:"Kategorie",times:"Anzahl",part:"Teil",details:"Details",status:"Status",sources:"Quellen",theme:"Design",thSystem:"Wie das System",thLight:"Hell",thDark:"Dunkel",chartH:"Anfragen und Blockierungen",help:"Hilfe",dashboard:"Übersicht",activity:"Aktivität",blocklists:"Blocklisten",settings:"Einstellungen",last24:"Letzte 24 Stunden",last7:"Letzte 7 Tage",requests:"Anfragen",encrypted:"Verschlüsselt",blocked:"Blockiert",avgtime:"Ø Zeit",avgdesc:"Wie lange der DNS-Server im Schnitt für eine Antwort braucht. Weniger heißt: Seiten laden schneller.",connection:"Verbindung",suggest:"Sicherheitstipps",recentBlocked:"Zuletzt blockierte Domains",allGood:"Alles in Ordnung!",allGoodS:"Dieser Computer ist geschützt – jede DNS-Anfrage ist verschlüsselt.",turnOff:"Ausschalten",offT:"Schutz ist aus",offS:"DNS-Anfragen verlassen diesen Computer unverschlüsselt, und nichts wird blockiert.",turnOn:"Einschalten",waitT:"Einen Moment …",waitS:"Netzwerkeinstellungen werden übernommen. Das dauert ein paar Sekunden.",errT:"Schutz konnte nicht eingeschaltet werden",e_no_key:"Skysparkle braucht deinen persönlichen Zugangsschlüssel. Füge ihn in den Einstellungen hinzu oder wähle einen anderen Server.",e_bad_url:"Die Serveradresse muss mit https:// beginnen, zum Beispiel https://dns.example.org/dns-query.",e_bad_server:"Der Server hat geantwortet, aber nicht unter dieser Adresse. Prüfe den Pfad (meist /dns-query).",e_port_busy:"Ein anderes Programm nutzt bereits DNS-Port 53 (oft Docker oder die Internetverbindungsfreigabe). Schließe es und versuche es erneut.",e_bad_key:"Der Server hat diesen Schlüssel nicht akzeptiert. Kopiere ihn erneut aus deinem Skysparkle-Konto.",e_limit:"Du hast die kostenlosen Anfragen dieses Monats aufgebraucht. Wechsle den Tarif oder warte bis zum nächsten Monat.",e_network:"Der DNS-Server ist nicht erreichbar. Prüfe deine Internetverbindung oder wähle einen anderen Server.",e_sys:"Windows hat die Änderung der DNS-Einstellungen nicht erlaubt. Starte die App als Administrator neu.",e_bad_format:"Das sieht nicht wie ein Schlüssel aus. Ein Schlüssel hat 24 Buchstaben und Ziffern.",e_bad_ip:"Gib IP-Adressen durch Kommas getrennt ein, zum Beispiel 9.9.9.9, 149.112.112.112.",keyOk:"Schlüssel akzeptiert",ms_:"ms",thisPc:"Dieser Computer",active:"Aktiv",disabled:"Aus",cache:"Cache",entries:"Einträge",hit:"sofort beantwortet",domains:"Domains",rulesN:"eigene Regeln",s1t:"Blockliste einschalten",s1d:"Blocklisten stoppen Werbung, Tracker und Malware, bevor sie laden. HaGeZi Pro ist ein guter Start.",s1a:"Blocklisten öffnen",s2t:"Mit Windows starten",s2d:"Nach jedem Neustart geschützt, ohne die App zu öffnen.",s2a:"Autostart aktivieren",s3t:"Prüfe deinen Browser",s3d:"Chrome, Edge und Firefox nutzen eventuell ihr eigenes sicheres DNS und umgehen diese App. Schalte „Sicheres DNS verwenden“ in den Browsereinstellungen aus.",s3a:"Verstanden",s4t:"Schneller mit HTTP/3",s4d:"Dein Server unterstützt HTTP/3 (QUIC). Es verbindet schneller und kommt besser mit schwachem WLAN zurecht.",s4a:"HTTP/3 einschalten",s0t:"Alles eingerichtet",s0d:"Der Schutz ist an, und alle Empfehlungen sind umgesetzt.",noBlocked:"Noch nichts blockiert. Blockierte Werbung und Tracker erscheinen hier.",blockedS:"Blockiert",c_ads:"Werbung",c_analytics:"Analyse",c_telemetry:"Telemetrie",c_tracking:"Tracking",c_social:"Soziale Netzwerke",c_threat:"Bedrohung",c_other:"Sonstiges",c_rules:"Deine Regel",search:"Domain suchen …",pause:"Pause",resume:"Fortsetzen",time:"Zeit",domain:"Domain",type:"Typ",result:"Ergebnis",ms:"Zeit, ms",ok:"Beantwortet",cacheS:"Aus dem Cache",errorS:"Fehlgeschlagen",noLog:"Noch keine Anfragen. Öffne eine beliebige Website, dann erscheinen sie hier.",activityD:"Jede DNS-Anfrage dieses Computers, die neueste zuerst. Nur die letzten 1000 werden gespeichert, und nur auf diesem Computer.",blocklistsD:"Blocklisten laufen direkt auf diesem Computer: Eine blockierte Domain erreicht nie einen Server. Die Listen aktualisieren sich einmal am Tag.",updateAll:"Alle aktualisieren",g_main:"Hauptlisten",g_main_d:"Werbung, Tracker und Malware in einer Liste. Wähle eine – größere Listen blockieren mehr, können aber ab und zu eine Seite stören.",g_security:"Sicherheit",g_security_d:"Zusätzlicher Schutz vor Betrug, Phishing und Wegen, den Filter zu umgehen.",g_trackers:"Geräte- und App-Tracker",g_trackers_d:"Telemetrie, die Geräte und Apps nach Hause senden. Schalte die ein, die du nutzt.",g_content:"Inhalte",g_content_d:"Ganze Kategorien von Websites blockieren, zum Beispiel auf einem Familiencomputer.",g_custom:"Deine Listen",g_custom_d:"Füge jede Liste über ihre Adresse hinzu. Unterstützte Formate: hosts, einfache Domains und Adblock.",listName:"Name (optional)",listUrl:"https://example.org/list.txt",add:"Hinzufügen",rulesH:"Deine Regeln",rulesD:"Eine Domain pro Zeile. Eine Domain blockiert auch ihre Subdomains. Beginne eine Zeile mit @@, um eine Domain immer zu erlauben, mit # für einen Kommentar.",rulesPh:"ads.example.com\n@@shop.example.com\n# meine Notizen",saveRules:"Regeln speichern",saved:"Gespeichert",notLoaded:"noch nicht geladen",downloading:"wird geladen …",upd:"aktualisiert",l_hz_light:"Klein und sicher. Blockiert die häufigsten Werbungen und Tracker und stört fast nie eine Seite.",l_hz_multi:"Ausgewogene Alltagsliste für Werbung, Tracker, Malware und Betrug.",l_hz_pro:"Empfohlen. Stärkerer Schutz mit sehr wenigen Nebenwirkungen.",l_hz_proplus:"Aggressiv. Blockiert mehr, daher braucht gelegentlich eine Seite eine Ausnahme.",l_hz_ultimate:"Maximales Blockieren. Für erfahrene Nutzer, die Ausnahmen hinzufügen können.",l_oisd_small:"Kompakte Liste, die darauf achtet, nichts kaputt zu machen.",l_oisd_big:"Große, sorgfältig gepflegte Liste mit Werbung, Trackern und Malware.",l_stevenblack:"Klassische hosts-Datei aus vielen vertrauenswürdigen Quellen.",l_hz_tif:"Bedrohungsdaten: Malware, Phishing, Betrug und Botnetze aus vielen Quellen.",l_hz_fake:"Fake-Shops, falscher Support und andere Betrugsseiten.",l_hz_popup:"Lästige Pop-up- und Weiterleitungswerbung.",l_hz_bypass:"Blockiert öffentliche DoH-, VPN- und Proxy-Dienste, mit denen sich dieser Filter umgehen ließe.",l_hz_winoffice:"Telemetrie von Windows und Microsoft Office.",l_hz_apple:"Telemetrie von Apple-Geräten.",l_hz_samsung:"Telemetrie von Samsung-Geräten und -Fernsehern.",l_hz_xiaomi:"Telemetrie von Xiaomi-Geräten.",l_hz_huawei:"Telemetrie von Huawei-Geräten.",l_hz_amazon:"Amazon-Geräte (Echo, Fire TV, Kindle).",l_hz_tiktok:"TikTok-Tracking. Hinweis: TikTok selbst funktioniert dann eventuell nicht mehr.",l_hz_gambling:"Casinos, Wetten und andere Glücksspielseiten.",l_hz_nsfw:"Inhalte für Erwachsene.",l_hz_social:"Soziale Netzwerke wie Facebook, Instagram und TikTok.",serverH:"DNS-Server",serverD:"Wohin deine Anfragen gehen. Jeder Server hier wird von einer unabhängigen Organisation betrieben, nicht von einer Werbe- oder Cloudfirma.",custom:"Eigener Server",customD:"Beliebige DNS-over-HTTPS-Adresse",customPh:"https://dns.example.org/dns-query",customH3:"Server unterstützt HTTP/3",useServer:"Diesen Server verwenden",k_nonprofit:"gemeinnützig",k_community:"Community",k_independent:"unabhängig",f_none:"ohne Filter",f_malware:"blockiert Malware",needsKey:"persönlicher Schlüssel",cc_LT:"Litauen",cc_CH:"Schweiz",cc_AT:"Österreich",cc_LU:"Luxemburg",cc_DE:"Deutschland",cc_DK:"Dänemark",cc_GR:"Griechenland",cc_CA:"Kanada",account:"Skysparkle-Konto",accountD:"Dein persönlicher Schlüssel verbindet diesen Computer mit dem Skysparkle-Server. Ein Schlüssel funktioniert auf mehreren Geräten.",accessKey:"Zugangsschlüssel",keyPh:"Schlüssel oder ganze Adresse einfügen",save:"Speichern",getKey:"Schlüssel auf skysparkle.cc holen",removeKey:"Schlüssel entfernen",protectionH:"Schutz",protection:"Verschlüsseltes DNS",protectionD:"Jede DNS-Anfrage dieses Computers über HTTPS an den gewählten Server senden.",h3:"HTTP/3 (QUIC)",h3D:"Schnellere Verbindung, wenn der Server es unterstützt. Blockiert das Netzwerk es, nutzt die App still HTTP/2.",autostart:"Mit Windows starten",autostartD:"Schutz nach der Anmeldung bei Windows automatisch einschalten.",restore:"Netzwerkeinstellungen wiederherstellen",restoreD:"Schutz ausschalten und Windows die vorherigen DNS-Server zurückgeben.",restoreB:"Wiederherstellen",general:"Allgemein",language:"Sprache",bootstrap:"Bootstrap-DNS",bootstrapD:"Wird nur genutzt, um den DNS-Server selbst über seinen Namen zu finden.",clear:"Statistik",clearD:"Verlauf, Diagramme und Liste der blockierten Domains löschen.",clearB:"Löschen",donate:"Projekt unterstützen",privacy:"Datenschutzerklärung",version:"Version",trayNote:"Wird das Fenster geschlossen, läuft der Schutz im Infobereich weiter.",obTitle:"Willkommen bei Skysparkle",obText:"Füge den persönlichen Schlüssel aus deinem Skysparkle-Konto ein, und jede DNS-Anfrage dieses Computers wird verschlüsselt.",connect:"Verbinden",noKey:"Noch keinen Schlüssel?",getKeyFree:"Kostenlos holen",otherServer:"Anderen DNS-Server verwenden",now:"gerade eben",minAgo:"Min.",hAgo:"Std.",dAgo:"T.",on:"an",off:"aus"},
+ja:{protOn:"保護オン",protOff:"保護オフ",inLog:"ログ内",all:"すべて",cats:"カテゴリ",domainsB:"ブロック対象ドメイン",listsOn:"有効なリスト",health:"保護の状態",hGood:"良好",hFair:"普通",hOff:"オフ",attn:"要対応: {n} 件",allSet:"すべて設定済みです。",ofAll:"（全リクエスト比）",topBlocked:"よくブロックされるドメイン",viewAll:"すべて",category:"カテゴリ",times:"回数",part:"項目",details:"詳細",status:"状態",sources:"ソース",theme:"テーマ",thSystem:"システムに合わせる",thLight:"ライト",thDark:"ダーク",chartH:"リクエストとブロック",help:"ヘルプ",dashboard:"ダッシュボード",activity:"アクティビティ",blocklists:"ブロックリスト",settings:"設定",last24:"過去24時間",last7:"過去7日間",requests:"リクエスト",encrypted:"暗号化",blocked:"ブロック",avgtime:"平均時間",avgdesc:"DNS サーバーが応答するまでの平均時間です。短いほどページの読み込みが早く始まります。",connection:"接続",suggest:"セキュリティの提案",recentBlocked:"最近ブロックしたドメイン",allGood:"問題ありません！",allGoodS:"このコンピューターは保護されています。すべての DNS リクエストが暗号化されています。",turnOff:"オフにする",offT:"保護はオフです",offS:"DNS リクエストは暗号化されずに送信され、何もブロックされません。",turnOn:"オンにする",waitT:"お待ちください…",waitS:"ネットワーク設定を適用しています。数秒かかります。",errT:"保護をオンにできませんでした",e_no_key:"Skysparkle には個人用アクセスキーが必要です。設定で追加するか、別のサーバーを選んでください。",e_bad_url:"サーバーのアドレスは https:// で始まる必要があります。例: https://dns.example.org/dns-query",e_bad_server:"サーバーは応答しましたが、このアドレスではありません。パス（通常は /dns-query）を確認してください。",e_port_busy:"別のプログラムが DNS ポート 53 を使用しています（多くは Docker やインターネット接続の共有）。終了してからもう一度お試しください。",e_bad_key:"サーバーがこのキーを受け付けませんでした。Skysparkle アカウントからもう一度コピーしてください。",e_limit:"今月の無料リクエストを使い切りました。プランを変更するか、来月までお待ちください。",e_network:"DNS サーバーに接続できません。インターネット接続を確認するか、別のサーバーを選んでください。",e_sys:"Windows が DNS 設定の変更を許可しませんでした。管理者としてアプリを再起動してください。",e_bad_format:"キーの形式ではありません。キーは英数字24文字です。",e_bad_ip:"IP アドレスをカンマ区切りで入力してください。例: 9.9.9.9, 149.112.112.112",keyOk:"キーを確認しました",ms_:"ms",thisPc:"このコンピューター",active:"有効",disabled:"オフ",cache:"キャッシュ",entries:"件",hit:"即時に応答",domains:"ドメイン",rulesN:"件の独自ルール",s1t:"ブロックリストをオンにする",s1d:"ブロックリストは広告、トラッカー、マルウェアを読み込む前に止めます。まずは HaGeZi Pro がおすすめです。",s1a:"ブロックリストを開く",s2t:"Windows と同時に起動",s2d:"アプリを開かなくても、再起動のたびに保護されます。",s2a:"自動起動を有効にする",s3t:"ブラウザーを確認",s3d:"Chrome、Edge、Firefox は独自のセキュア DNS を使い、このアプリを通らないことがあります。ブラウザーの設定で「セキュア DNS を使用する」をオフにしてください。",s3a:"わかりました",s4t:"HTTP/3 でより速く",s4d:"お使いのサーバーは HTTP/3（QUIC）に対応しています。接続が速く、弱い Wi-Fi にも強くなります。",s4a:"HTTP/3 をオンにする",s0t:"準備完了です",s0d:"保護はオンで、すべての提案が適用されています。",noBlocked:"まだ何もブロックされていません。ブロックした広告やトラッカーがここに表示されます。",blockedS:"ブロック",c_ads:"広告",c_analytics:"解析",c_telemetry:"テレメトリ",c_tracking:"追跡",c_social:"SNS",c_threat:"脅威",c_other:"その他",c_rules:"独自ルール",search:"ドメインを検索…",pause:"一時停止",resume:"再開",time:"時刻",domain:"ドメイン",type:"種類",result:"結果",ms:"時間 (ms)",ok:"応答済み",cacheS:"キャッシュから",errorS:"失敗",noLog:"まだリクエストはありません。Web サイトを開くとここに表示されます。",activityD:"このコンピューターが送るすべての DNS リクエストを新しい順に表示します。保存されるのは最新の1000件だけで、このコンピューター内にのみ保存されます。",blocklistsD:"ブロックリストはこのコンピューター上で動作します。ブロックしたドメインはどのサーバーにも届きません。リストは1日1回自動で更新されます。",updateAll:"すべて更新",g_main:"メインリスト",g_main_d:"広告、トラッカー、マルウェアをまとめたリストです。1つ選んでください。大きいリストほど多くブロックしますが、まれにサイトが壊れることがあります。",g_security:"セキュリティ",g_security_d:"詐欺、フィッシング、フィルターを回避する手段からの追加の保護です。",g_trackers:"デバイスとアプリのトラッカー",g_trackers_d:"デバイスやアプリが送信するテレメトリです。使っているものをオンにしてください。",g_content:"コンテンツ",g_content_d:"家族のコンピューターなどで、Web サイトのカテゴリーごとブロックします。",g_custom:"自分のリスト",g_custom_d:"アドレスを指定して任意のリストを追加できます。対応形式: hosts、ドメインのみ、adblock",listName:"名前（任意）",listUrl:"https://example.org/list.txt",add:"追加",rulesH:"自分のルール",rulesD:"1行に1ドメイン。ドメインはサブドメインもブロックします。常に許可するには行頭に @@、コメントには # を付けます。",rulesPh:"ads.example.com\n@@shop.example.com\n# メモ",saveRules:"ルールを保存",saved:"保存しました",notLoaded:"未ダウンロード",downloading:"ダウンロード中…",upd:"更新",l_hz_light:"小さく安全。よくある広告とトラッカーをブロックし、サイトが壊れることはほとんどありません。",l_hz_multi:"広告、トラッカー、マルウェア、詐欺向けのバランスの取れた日常用リスト。",l_hz_pro:"おすすめ。副作用がほとんどない、より強い保護。",l_hz_proplus:"強力。より多くブロックするため、ときどきサイトに例外が必要になります。",l_hz_ultimate:"最大限のブロック。例外を追加できる上級者向け。",l_oisd_small:"何も壊さないことを重視したコンパクトなリスト。",l_oisd_big:"丁寧に管理された、広告、トラッカー、マルウェアの大きなリスト。",l_stevenblack:"多くの信頼できるソースをまとめた定番の hosts ファイル。",l_hz_tif:"脅威インテリジェンス: 多くのフィードからのマルウェア、フィッシング、詐欺、ボットネット。",l_hz_fake:"偽ショップ、偽サポートなどの詐欺サイト。",l_hz_popup:"迷惑なポップアップ広告やリダイレクト広告。",l_hz_bypass:"このフィルターを回避できる公開 DoH、VPN、プロキシをブロックします。",l_hz_winoffice:"Windows と Microsoft Office のテレメトリ。",l_hz_apple:"Apple デバイスのテレメトリ。",l_hz_samsung:"Samsung のデバイスとテレビのテレメトリ。",l_hz_xiaomi:"Xiaomi デバイスのテレメトリ。",l_hz_huawei:"Huawei デバイスのテレメトリ。",l_hz_amazon:"Amazon デバイス（Echo、Fire TV、Kindle）。",l_hz_tiktok:"TikTok の追跡。注意: TikTok 自体が使えなくなることがあります。",l_hz_gambling:"カジノ、賭けなどのギャンブルサイト。",l_hz_nsfw:"アダルトコンテンツ。",l_hz_social:"Facebook、Instagram、TikTok などの SNS。",serverH:"DNS サーバー",serverD:"リクエストの送り先です。ここにあるサーバーはすべて、広告企業やクラウド企業ではなく独立した組織が運営しています。",custom:"独自のサーバー",customD:"任意の DNS-over-HTTPS アドレス",customPh:"https://dns.example.org/dns-query",customH3:"サーバーは HTTP/3 に対応",useServer:"このサーバーを使う",k_nonprofit:"非営利",k_community:"コミュニティ",k_independent:"独立系",f_none:"フィルターなし",f_malware:"マルウェアをブロック",needsKey:"個人用キー",cc_LT:"リトアニア",cc_CH:"スイス",cc_AT:"オーストリア",cc_LU:"ルクセンブルク",cc_DE:"ドイツ",cc_DK:"デンマーク",cc_GR:"ギリシャ",cc_CA:"カナダ",account:"Skysparkle アカウント",accountD:"個人用キーでこのコンピューターを Skysparkle サーバーに接続します。1つのキーを複数のデバイスで使えます。",accessKey:"アクセスキー",keyPh:"キーまたはアドレス全体を貼り付け",save:"保存",getKey:"skysparkle.cc でキーを取得",removeKey:"キーを削除",protectionH:"保護",protection:"暗号化 DNS",protectionD:"このコンピューターのすべての DNS リクエストを、選んだサーバーへ HTTPS で送信します。",h3:"HTTP/3 (QUIC)",h3D:"サーバーが対応していれば、より速く接続します。ネットワークがブロックする場合は自動で HTTP/2 を使います。",autostart:"Windows と同時に起動",autostartD:"Windows にサインインすると自動で保護をオンにします。",restore:"ネットワーク設定を元に戻す",restoreD:"保護をオフにし、以前の DNS サーバーを Windows に戻します。",restoreB:"元に戻す",general:"一般",language:"言語",bootstrap:"ブートストラップ DNS",bootstrapD:"DNS サーバー自体を名前で見つけるためだけに使います。",clear:"統計",clearD:"履歴、グラフ、ブロックしたドメインの一覧を削除します。",clearB:"消去",donate:"プロジェクトを支援",privacy:"プライバシーポリシー",version:"バージョン",trayNote:"ウィンドウを閉じても、保護はタスクトレイで動き続けます。",obTitle:"Skysparkle へようこそ",obText:"Skysparkle アカウントの個人用キーを貼り付けると、このコンピューターのすべての DNS リクエストが暗号化されます。",connect:"接続",noKey:"キーをお持ちでないですか？",getKeyFree:"無料で取得",otherServer:"別の DNS サーバーを使う",now:"たった今",minAgo:"分前",hAgo:"時間前",dAgo:"日前",on:"オン",off:"オフ"},
+zh:{protOn:"保护已开启",protOff:"保护已关闭",inLog:"日志中",all:"全部",cats:"类别",domainsB:"拦截的域名",listsOn:"已启用列表",health:"保护状态",hGood:"良好",hFair:"一般",hOff:"已关闭",attn:"需要注意：{n} 项",allSet:"一切已设置好。",ofAll:"占全部请求",topBlocked:"最常被拦截",viewAll:"全部",category:"类别",times:"次数",part:"项目",details:"详情",status:"状态",sources:"来源",theme:"主题",thSystem:"跟随系统",thLight:"浅色",thDark:"深色",chartH:"请求与拦截",help:"帮助",dashboard:"概览",activity:"活动",blocklists:"拦截列表",settings:"设置",last24:"过去 24 小时",last7:"过去 7 天",requests:"请求",encrypted:"已加密",blocked:"已拦截",avgtime:"平均时间",avgdesc:"DNS 服务器平均需要多久回应。时间越短，网页越早开始加载。",connection:"连接",suggest:"安全建议",recentBlocked:"最近拦截的域名",allGood:"一切正常！",allGoodS:"这台电脑已受保护——每个 DNS 请求都已加密。",turnOff:"关闭",offT:"保护已关闭",offS:"DNS 请求以未加密的方式离开这台电脑，也不会拦截任何内容。",turnOn:"开启",waitT:"请稍候…",waitS:"正在应用网络设置，需要几秒钟。",errT:"无法开启保护",e_no_key:"Skysparkle 需要你的个人访问密钥。请在设置中添加，或选择其他服务器。",e_bad_url:"服务器地址必须以 https:// 开头，例如 https://dns.example.org/dns-query。",e_bad_server:"服务器有回应，但不在这个地址。请检查路径（通常是 /dns-query）。",e_port_busy:"另一个程序已占用 DNS 端口 53（常见为 Docker 或网络连接共享）。请关闭它后重试。",e_bad_key:"服务器不接受这个密钥。请从你的 Skysparkle 账户重新复制。",e_limit:"你已用完本月的免费请求。请升级方案或等到下个月。",e_network:"无法连接 DNS 服务器。请检查网络连接或选择其他服务器。",e_sys:"Windows 不允许更改 DNS 设置。请以管理员身份重新启动应用。",e_bad_format:"这看起来不像密钥。密钥由 24 个字母和数字组成。",e_bad_ip:"请输入以逗号分隔的 IP 地址，例如 9.9.9.9, 149.112.112.112。",keyOk:"密钥已接受",ms_:"毫秒",thisPc:"这台电脑",active:"已启用",disabled:"关闭",cache:"缓存",entries:"条",hit:"立即回应",domains:"个域名",rulesN:"条自定义规则",s1t:"开启拦截列表",s1d:"拦截列表会在广告、跟踪器和恶意软件加载前将其拦下。可以先从 HaGeZi Pro 开始。",s1a:"打开拦截列表",s2t:"随 Windows 启动",s2d:"每次重启后无需打开应用也受保护。",s2a:"启用开机自启",s3t:"检查你的浏览器",s3d:"Chrome、Edge 和 Firefox 可能使用自己的安全 DNS 而绕过本应用。请在浏览器设置中关闭“使用安全 DNS”。",s3a:"知道了",s4t:"使用 HTTP/3 更快",s4d:"你的服务器支持 HTTP/3（QUIC）。连接更快，在信号弱的 Wi-Fi 下也更稳定。",s4a:"开启 HTTP/3",s0t:"一切就绪",s0d:"保护已开启，所有建议均已应用。",noBlocked:"还没有拦截任何内容。被拦截的广告和跟踪器会显示在这里。",blockedS:"已拦截",c_ads:"广告",c_analytics:"分析",c_telemetry:"遥测",c_tracking:"跟踪",c_social:"社交",c_threat:"威胁",c_other:"其他",c_rules:"你的规则",search:"搜索域名…",pause:"暂停",resume:"继续",time:"时间",domain:"域名",type:"类型",result:"结果",ms:"时间（毫秒）",ok:"已回应",cacheS:"来自缓存",errorS:"失败",noLog:"还没有请求。打开任意网站，请求就会显示在这里。",activityD:"这台电脑发出的每个 DNS 请求，最新的在前。只保留最近 1000 条，且仅保存在这台电脑上。",blocklistsD:"拦截列表直接在这台电脑上运行：被拦截的域名不会到达任何服务器。列表每天自动更新一次。",updateAll:"全部更新",g_main:"主要列表",g_main_d:"广告、跟踪器和恶意软件合为一个列表。选择一个即可——列表越大拦截越多，但偶尔可能影响网站。",g_security:"安全",g_security_d:"额外防护诈骗、钓鱼以及绕过过滤的手段。",g_trackers:"设备和应用跟踪器",g_trackers_d:"设备和应用回传的遥测数据。开启你正在使用的那些。",g_content:"内容",g_content_d:"按类别拦截整类网站，例如在家庭电脑上。",g_custom:"你的列表",g_custom_d:"通过地址添加任意列表。支持的格式：hosts、纯域名和 adblock。",listName:"名称（可选）",listUrl:"https://example.org/list.txt",add:"添加",rulesH:"你的规则",rulesD:"每行一个域名。域名也会拦截其子域名。以 @@ 开头表示始终允许该域名，以 # 开头表示注释。",rulesPh:"ads.example.com\n@@shop.example.com\n# 我的备注",saveRules:"保存规则",saved:"已保存",notLoaded:"尚未下载",downloading:"正在下载…",upd:"更新于",l_hz_light:"小巧安全。拦截最常见的广告和跟踪器，几乎不会影响网站。",l_hz_multi:"均衡的日常列表，覆盖广告、跟踪器、恶意软件和诈骗。",l_hz_pro:"推荐。防护更强，副作用极少。",l_hz_proplus:"激进。拦截更多，偶尔有网站需要添加例外。",l_hz_ultimate:"最大程度拦截。适合愿意添加例外的有经验用户。",l_oisd_small:"注重不影响任何网站的精简列表。",l_oisd_big:"精心维护的大型列表，涵盖广告、跟踪器和恶意软件。",l_stevenblack:"由多个可信来源合并而成的经典 hosts 文件。",l_hz_tif:"威胁情报：来自多个来源的恶意软件、钓鱼、诈骗和僵尸网络。",l_hz_fake:"虚假商店、虚假客服及其他诈骗网站。",l_hz_popup:"烦人的弹窗和跳转广告。",l_hz_bypass:"拦截可用来绕过此过滤的公共 DoH、VPN 和代理服务。",l_hz_winoffice:"Windows 和 Microsoft Office 的遥测。",l_hz_apple:"Apple 设备的遥测。",l_hz_samsung:"Samsung 设备和电视的遥测。",l_hz_xiaomi:"小米设备的遥测。",l_hz_huawei:"华为设备的遥测。",l_hz_amazon:"Amazon 设备（Echo、Fire TV、Kindle）。",l_hz_tiktok:"TikTok 跟踪。注意：TikTok 本身可能无法使用。",l_hz_gambling:"赌场、博彩及其他赌博网站。",l_hz_nsfw:"成人内容。",l_hz_social:"Facebook、Instagram、TikTok 等社交网络。",serverH:"DNS 服务器",serverD:"你的请求发往哪里。这里的每台服务器都由独立组织运营，而不是广告或云服务公司。",custom:"自定义服务器",customD:"任意 DNS-over-HTTPS 地址",customPh:"https://dns.example.org/dns-query",customH3:"服务器支持 HTTP/3",useServer:"使用此服务器",k_nonprofit:"非营利",k_community:"社区",k_independent:"独立",f_none:"不过滤",f_malware:"拦截恶意软件",needsKey:"个人密钥",cc_LT:"立陶宛",cc_CH:"瑞士",cc_AT:"奥地利",cc_LU:"卢森堡",cc_DE:"德国",cc_DK:"丹麦",cc_GR:"希腊",cc_CA:"加拿大",account:"Skysparkle 账户",accountD:"你的个人密钥将这台电脑连接到 Skysparkle 服务器。一个密钥可在多台设备上使用。",accessKey:"访问密钥",keyPh:"粘贴密钥或完整地址",save:"保存",getKey:"在 skysparkle.cc 获取密钥",removeKey:"删除密钥",protectionH:"保护",protection:"加密 DNS",protectionD:"通过 HTTPS 将这台电脑的每个 DNS 请求发送到所选服务器。",h3:"HTTP/3 (QUIC)",h3D:"服务器支持时连接更快。如果网络阻止它，应用会自动改用 HTTP/2。",autostart:"随 Windows 启动",autostartD:"登录 Windows 后自动开启保护。",restore:"恢复网络设置",restoreD:"关闭保护，并让 Windows 恢复之前的 DNS 服务器。",restoreB:"恢复",general:"常规",language:"语言",bootstrap:"引导 DNS",bootstrapD:"仅用于按名称找到 DNS 服务器本身。",clear:"统计",clearD:"删除历史记录、图表和已拦截域名列表。",clearB:"清除",donate:"支持本项目",privacy:"隐私政策",version:"版本",trayNote:"关闭窗口后，保护仍在系统托盘中运行。",obTitle:"欢迎使用 Skysparkle",obText:"粘贴你 Skysparkle 账户中的个人密钥，这台电脑的每个 DNS 请求都将被加密。",connect:"连接",noKey:"还没有密钥？",getKeyFree:"免费获取",otherServer:"使用其他 DNS 服务器",now:"刚刚",minAgo:"分钟前",hAgo:"小时前",dAgo:"天前",on:"开",off:"关"}
+};
+
+// Linux build: texts that differ from Windows
+const PLATFORM = "__PLATFORM__";
+const I18N_LINUX = {"en":{"e_port_busy":"Another program already uses the Skysparkle address 127.0.0.153:5300 (often a second copy of the app). Close it and try again.","e_sys":"Linux didn't allow the DNS settings to change. Confirm the request in the password window, or run sudo skysparkle-dns --install once.","e_no_resolved":"This system doesn't use systemd-resolved, which Skysparkle needs to switch DNS. Ubuntu, Fedora, Mint and Pop!_OS have it out of the box.","s2t":"Start on sign-in","autostart":"Start on sign-in","autostartD":"Turn protection on automatically after you sign in.","restoreD":"Turn protection off and give the system back the DNS servers it had before."},"lt":{"e_port_busy":"Kita programa jau naudoja Skysparkle adresą 127.0.0.153:5300 (dažnai antra programos kopija). Uždarykite ją ir bandykite dar kartą.","e_sys":"Linux neleido pakeisti DNS nustatymų. Patvirtinkite užklausą slaptažodžio lange arba vieną kartą paleiskite sudo skysparkle-dns --install.","e_no_resolved":"Ši sistema nenaudoja systemd-resolved, kurio Skysparkle reikia DNS perjungti. Ubuntu, Fedora, Mint ir Pop!_OS jį turi iš karto.","s2t":"Paleisti prisijungus","autostart":"Paleisti prisijungus","autostartD":"Automatiškai įjungti apsaugą, kai prisijungiate.","restoreD":"Išjungti apsaugą ir grąžinti sistemai ankstesnius DNS serverius."},"ru":{"e_port_busy":"Адрес Skysparkle 127.0.0.153:5300 уже занят другой программой (часто второй копией приложения). Закройте её и попробуйте снова.","e_sys":"Linux не разрешил изменить настройки DNS. Подтвердите запрос в окне пароля или один раз выполните sudo skysparkle-dns --install.","e_no_resolved":"Эта система не использует systemd-resolved, а без него Skysparkle не может переключить DNS. В Ubuntu, Fedora, Mint и Pop!_OS он есть сразу.","s2t":"Запускать при входе","autostart":"Запускать при входе","autostartD":"Автоматически включать защиту после входа в систему.","restoreD":"Выключить защиту и вернуть системе прежние DNS-серверы."},"de":{"e_port_busy":"Ein anderes Programm nutzt bereits die Skysparkle-Adresse 127.0.0.153:5300 (oft eine zweite Kopie der App). Schließe es und versuche es erneut.","e_sys":"Linux hat die Änderung der DNS-Einstellungen nicht erlaubt. Bestätige die Anfrage im Passwortfenster oder führe einmal sudo skysparkle-dns --install aus.","e_no_resolved":"Dieses System nutzt kein systemd-resolved, das Skysparkle zum Umschalten des DNS braucht. Ubuntu, Fedora, Mint und Pop!_OS haben es von Haus aus.","s2t":"Bei der Anmeldung starten","autostart":"Bei der Anmeldung starten","autostartD":"Schutz nach der Anmeldung automatisch einschalten.","restoreD":"Schutz ausschalten und dem System die vorherigen DNS-Server zurückgeben."},"ja":{"e_port_busy":"Skysparkle のアドレス 127.0.0.153:5300 は別のプログラム（多くはアプリの 2 つ目のコピー）が使用中です。閉じてからもう一度お試しください。","e_sys":"Linux が DNS 設定の変更を許可しませんでした。パスワード画面で要求を承認するか、sudo skysparkle-dns --install を一度実行してください。","e_no_resolved":"このシステムは systemd-resolved を使っていません。Skysparkle が DNS を切り替えるにはこれが必要です。Ubuntu、Fedora、Mint、Pop!_OS には最初から入っています。","s2t":"ログイン時に起動","autostart":"ログイン時に起動","autostartD":"ログイン後に自動で保護をオンにします。","restoreD":"保護をオフにして、以前の DNS サーバーをシステムに戻します。"},"zh":{"e_port_busy":"Skysparkle 地址 127.0.0.153:5300 已被其他程序占用（通常是应用的第二个副本）。请关闭后重试。","e_sys":"Linux 不允许更改 DNS 设置。请在密码窗口中确认请求，或运行一次 sudo skysparkle-dns --install。","e_no_resolved":"此系统未使用 systemd-resolved，而 Skysparkle 需要它来切换 DNS。Ubuntu、Fedora、Mint 和 Pop!_OS 默认自带。","s2t":"登录时启动","autostart":"登录时启动","autostartD":"登录后自动开启保护。","restoreD":"关闭保护，并为系统恢复之前的 DNS 服务器。"}};
+if (PLATFORM === "linux") for (const k in I18N_LINUX) Object.assign(I18N[k], I18N_LINUX[k]);
+const CAT_IMG = __CATICONS__;
+// motion state, used from the first render on
+const still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+let chartT0 = 0, lastAlerts = "";
+let L = I18N.en, S = null, hours = 168, logPaused = false, logFilter = "", page = "dash", lang = "en", obSkipped = false;
+const $ = id => document.getElementById(id);
+const t = k => L[k] ?? I18N.en[k] ?? k;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const call = (f, ...a) => (window[f] ? window[f](...a) : Promise.resolve(null)).catch(() => null);
+const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24">${(LU[n] || "").replace(/^<svg[^>]*>/, "")}</svg>`;
+document.querySelectorAll("[data-ic]").forEach(e => {
+  if (e.tagName.toLowerCase() === "svg") { e.setAttribute("viewBox", "0 0 24 24"); e.innerHTML = LU[e.dataset.ic] || ""; }
+  else e.innerHTML = ic(e.dataset.ic);
+});
+if (CAT_IMG.logo) document.querySelectorAll(".logo").forEach(e => e.innerHTML = `<img src="${CAT_IMG.logo}" alt="">`);
+
+/* categories for blocked domains; a PNG from ui/icons replaces the drawn icon */
+const CATS = {
+  ads:       {ic:"megaphone",            c:"#e8a23a", re:/(^|[.-])(ads?|adserver|adservice|adsystem|doubleclick|googlesyndication|adnxs|criteo|taboola|outbrain|pubmatic|rubiconproject|openx|smartadserver|moatads|amazon-adsystem|yieldmo|teads|adform)([.-]|$)/},
+  analytics: {ic:"chart-no-axes-column", c:"#ef7a3c", re:/(analytics|measurement|metrics|stats|statcounter|hotjar|mixpanel|segment\.(io|com)|amplitude|clarity\.ms|matomo|mc\.yandex|newrelic|nr-data|scorecardresearch|quantserve|chartbeat)/},
+  telemetry: {ic:"radar",                c:"#5b8def", re:/(telemetry|logging|crash|sentry|bugsnag|diagnostic|vortex|watson|events?\.data|app-center|firebaselogging|crashlytics|instabug)/},
+  tracking:  {ic:"crosshair",            c:"#e2649e", re:/(appsflyer|branch\.io|adjust\.(com|io)|kochava|track|pixel|tagmanager|googletagservices|onesignal|braze|iterable|singular\.net|attribution)/},
+  social:    {ic:"share-2",              c:"#8e6cf0", re:/(facebook|fbcdn|tiktok|bytedance|twitter|ads-twitter|linkedin|pinterest|snapchat|vk\.com|instagram)/},
+  threat:    {ic:"bug",                  c:"#e5484d", re:/(malware|phish|coinhive|cryptoloot|miner|scam)/},
+};
+const EXTRA = {list:{ic:"list-checks"}, custom:{ic:"link"}, rules:{ic:"pencil-line"}, other:{ic:"ban"}};
+const GROUP_ICON = {main:"list", security:"threat", trackers:"telemetry", content:"other", custom:"custom"};
+function catOf(domain, source){
+  if (source === "rules") return "rules";
+  for (const k in CATS) if (CATS[k].re.test(domain)) return k;
+  return source === "server" ? "threat" : "other";
+}
+function catTile(k, cls = "cat"){
+  const c = CATS[k] || EXTRA[k] || EXTRA.other;
+  return `<div class="${cls}">${ic(c.ic)}</div>`;
+}
+$("rulesIc").innerHTML = catTile("rules");
+
+function applyLang(code){
+  lang = I18N[code] ? code : "en"; L = I18N[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll("[data-ph]").forEach(e => e.placeholder = t(e.dataset.ph));
+  document.querySelectorAll("[data-tt]").forEach(e => e.title = t(e.dataset.tt));
+  document.querySelectorAll(".nav[data-page]").forEach(e => e.title = e.textContent);
+  $("theme").value = themeChoice;
+  $("lang").value = lang;
+  $("pause").querySelector("span").textContent = t(logPaused ? "resume" : "pause");
+  lastLists = ""; lastProvs = "";
+}
+function fmt(n){
+  const dec = lang === "en" ? "." : ",";
+  const f = (v, d) => v.toFixed(d).replace(/\.?0+$/, "").replace(".", dec);
+  if (n >= 1e6) return f(n/1e6, 2) + "M";
+  if (n >= 1e4) return f(n/1e3, 1) + "K";
+  if (n >= 1e3) return f(n/1e3, 2) + "K";
+  return String(n);
+}
+const hms = ms => new Date(ms).toLocaleTimeString("en-GB", {hour12:false});
+function ago(ms){
+  const s = (Date.now() - ms) / 1000;
+  if (s < 60) return t("now");
+  if (s < 3600) return Math.floor(s/60) + " " + t("minAgo");
+  if (s < 86400) return Math.floor(s/3600) + " " + t("hAgo");
+  return Math.floor(s/86400) + " " + t("dAgo");
+}
+
+/* ---------- navigation ---------- */
+function go(p){
+  page = p;
+  if (p !== "log") $("gq").value = "";
+  $("title").dataset.t = {dash:"dashboard", log:"activity", lists:"blocklists", set:"settings"}[p]; $("title").textContent = t($("title").dataset.t);
+  document.querySelectorAll(".nav[data-page]").forEach(b => b.classList.toggle("on", b.dataset.page === p));
+  document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
+  replay(p);
+  $("period").style.visibility = p === "dash" ? "" : "hidden";
+  if (p === "log") refreshLog();
+  if (p === "dash") drawChart();
+  render();
+}
+document.querySelectorAll(".nav[data-page]").forEach(b => b.onclick = () => go(b.dataset.page));
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (b.dataset.filter){ logStatus = b.dataset.filter; document.querySelectorAll(".lf").forEach(x => x.classList.toggle("on", x.dataset.s === logStatus)); } go(b.dataset.go); });
+document.querySelectorAll("[data-url]").forEach(a => a.onclick = () => call("openURL", a.dataset.url));
+$("getKey").onclick = $("obGet").onclick = () => call("openURL", "https://skysparkle.cc/login");
+$("obOther").onclick = () => { obSkipped = true; $("ob").classList.remove("on"); go("set"); };
+$("period").querySelectorAll("button").forEach(b => b.onclick = () => {
+  hours = +b.dataset.h; chartT0 = performance.now();
+  $("period").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); poll();
+});
+
+/* ---------- actions ---------- */
+$("power").onclick = () => {
+  if (!S) return;
+  if (S.needSetup){ if (S.provider === "skysparkle" && !S.hasKey) { obSkipped = false; $("ob").classList.add("on"); } else go("set"); return; }
+  call("setProtection", !S.engine.running).then(poll);
+};
+$("banA").onclick = () => $("power").onclick();
+$("swAuto").onclick = () => S && call("setAutostart", !S.autostart).then(poll);
+$("swH3").onclick = () => S && call("setHTTP3", !S.http3).then(poll);
+$("updAll").onclick = () => call("updateLists").then(poll);
+$("restore").onclick = () => call("restoreDNS").then(poll);
+$("clr").onclick = () => call("clearStats").then(poll);
+$("rmKey").onclick = () => call("removeKey").then(poll);
+$("lang").onchange = e => { call("setLang", e.target.value); applyLang(e.target.value); render(); };
+$("boot").onchange = e => call("setBootstrap", e.target.value).then(r => { e.target.style.borderColor = r ? "var(--red)" : ""; });
+let pending = null;
+function waitFor(msgEl){ pending = msgEl; msgEl.className = "msg"; msgEl.innerHTML = '<span class="spin"></span>'; poll(); }
+function sendKey(input, msgEl){
+  call("saveKey", input.value).then(r => {
+    if (r){ msgEl.className = "msg e"; msgEl.textContent = t("e_" + r); return; }
+    input.value = ""; waitFor(msgEl);
+  });
+}
+$("keySave").onclick = () => sendKey($("keyIn"), $("keyMsg"));
+$("obGo").onclick = () => sendKey($("obKey"), $("obMsg"));
+$("keyIn").onkeydown = e => e.key === "Enter" && $("keySave").click();
+$("obKey").onkeydown = e => e.key === "Enter" && $("obGo").click();
+$("cSave").onclick = () => call("setCustom", $("cUrl").value, $("cH3").checked).then(r => {
+  if (r){ $("sMsg").className = "msg e"; $("sMsg").textContent = t("e_" + r); return; }
+  waitFor($("sMsg"));
+});
+$("lAdd").onclick = () => call("addList", $("lName").value, $("lUrl").value).then(r => {
+  if (r){ $("lMsg").className = "msg e"; $("lMsg").textContent = t("e_" + r); return; }
+  $("lName").value = ""; $("lUrl").value = ""; $("lMsg").textContent = ""; lastLists = ""; poll();
+});
+$("rSave").onclick = () => call("setRules", $("rules").value).then(() => { $("rMsg").textContent = t("saved"); setTimeout(() => $("rMsg").textContent = "", 2000); poll(); });
+$("q").oninput = e => { logFilter = e.target.value; refreshLog(); };
+$("pause").onclick = () => { logPaused = !logPaused; $("pause").innerHTML = ic(logPaused ? "play" : "pause") + `<span>${t(logPaused ? "resume" : "pause")}</span>`; };
+replay("dash");
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } }
+const dismissed = new Set(JSON.parse(store("dismissed") || "[]"));
+
+/* ---------- render ---------- */
+function curServer(){
+  if (!S) return null;
+  if (S.provider === "custom") return {id:"custom", name:(S.customUrl || "").replace(/^https:\/\//, "").split("/")[0], http3:S.customHttp3};
+  return S.providers.find(p => p.id === S.provider) || S.providers[0];
+}
+function render(){
+  if (!S) return;
+  const on = S.engine.running, busy = S.busy, srv = curServer();
+  $("ob").classList.toggle("on", S.needSetup && S.provider === "skysparkle" && !S.hasKey && !obSkipped);
+  // the one protection switch: dot, status and a small toggle
+  $("power").classList.toggle("on", on);
+  $("power").classList.toggle("wait", busy);
+  $("pTxt").textContent = busy ? t("waitT") : t(on ? "protOn" : "protOff");
+  $("power").title = t(on ? "turnOff" : "turnOn");
+
+  const b = $("banner");
+  b.className = "banner" + (busy ? " wait" : on ? "" : " off");
+  if (busy){ $("banIc").innerHTML = '<span class="spin"></span>'; $("banT").textContent = t("waitT"); $("banS").textContent = t("waitS"); $("banA").style.display = "none"; }
+  else if (on){ $("banIc").innerHTML = ic("shield-check"); $("banT").textContent = t("allGood"); $("banS").textContent = t("allGoodS"); $("banA").style.display = ""; $("banA").textContent = t("turnOff"); }
+  else { $("banIc").innerHTML = ic("shield-alert"); $("banT").textContent = S.error ? t("errT") : t("offT"); $("banS").textContent = S.error ? t("e_" + S.error) : t("offS"); $("banA").style.display = ""; $("banA").textContent = t("turnOn"); }
+
+  renderChrome(on, busy, srv);
+  if (page === "dash") renderDash(on, srv);
+  if (page === "lists") renderLists();
+  if (page === "set") renderSettings(on, busy, srv);
+
+  if (pending && !busy){
+    if (S.error){ pending.className = "msg e"; pending.textContent = t("e_" + S.error); }
+    else { pending.className = "msg o"; pending.textContent = t("keyOk") + (S.testMs ? ` · ${S.testMs} ${t("ms_")}` : ""); }
+    pending = null;
+  }
+}
+
+let lastLists = "";
+function renderLists(){
+  countTo($("bDom"), S.blockedDomains, fmt); countTo($("bOn"), S.lists.filter(l => l.on).length, String);
+  const last = Math.max(0, ...S.lists.filter(l => l.on && l.updated).map(l => l.updated));
+  $("bUpd").textContent = S.listsBusy ? t("downloading") : last ? ago(last) : "—";
+  $("bOf").textContent = "/ " + S.lists.length;
+  $("updAll").disabled = S.listsBusy;
+  const sig = JSON.stringify(S.lists) + lang;
+  if (sig !== lastLists){
+    lastLists = sig;
+    for (const g of ["main", "security", "trackers", "content", "custom"]){
+      const rows = S.lists.filter(l => l.group === g);
+      $("g-" + g).innerHTML = rows.map(l => {
+        const desc = l.custom ? esc(l.url) : t("l_" + l.id.replace(/-/g, "_"));
+        const meta = l.updating ? t("downloading") : l.error ? esc(l.error) : l.count ? `${fmt(l.count)} ${t("domains")} · ${t("upd")} ${ago(l.updated)}` : t("notLoaded");
+        return `<div class="lrow">${catTile(GROUP_ICON[g])}<div class="t"><b>${esc(l.name)}${l.id === "hz-pro" ? ' <span class="chip">★</span>' : ""}</b><span>${desc}</span><small class="${l.error ? "e" : ""}">${meta}</small></div>${l.custom ? `<button class="x" data-rm="${esc(l.id)}">${ic("x")}</button>` : ""}<button class="sw ${l.on ? "on" : ""}" data-list="${esc(l.id)}"></button></div>`;
+      }).join("");
+    }
+    document.querySelectorAll("[data-list]").forEach(b => b.onclick = () => {
+      const l = S.lists.find(x => x.id === b.dataset.list); if (!l) return;
+      b.classList.toggle("on"); call("setList", l.id, !l.on).then(poll);
+    });
+    document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => call("removeList", b.dataset.rm).then(poll));
+  }
+  if (document.activeElement !== $("rules") && $("rules").dataset.v !== S.rules){ $("rules").value = S.rules; $("rules").dataset.v = S.rules; }
+}
+
+let lastProvs = "";
+function renderSettings(on, busy, srv){
+  const sig = JSON.stringify([S.providers.length, S.provider, S.customUrl, lang]);
+  if (sig !== lastProvs){
+    lastProvs = sig;
+    $("provs").innerHTML = S.providers.map(p => {
+      const sub = [t("cc_" + p.country), t("k_" + p.kind), t("f_" + p.filter)].join(" · ");
+      const chips = (p.http3 ? '<span class="chip">HTTP/3</span>' : "") + (p.needsKey ? `<span class="chip a">${t("needsKey")}</span>` : "");
+      return `<button class="prov ${S.provider === p.id ? "on" : ""}" data-p="${p.id}"><span class="cc">${p.country}</span><span class="t"><b>${esc(p.name)} ${chips}</b><span>${sub}</span></span><span class="rd"></span></button>`;
+    }).join("") + `<button class="prov ${S.provider === "custom" ? "on" : ""}" data-p="custom"><span class="cc">${ic("server-cog")}</span><span class="t"><b>${t("custom")}</b><span>${S.provider === "custom" && S.customUrl ? esc(S.customUrl) : t("customD")}</span></span><span class="rd"></span></button>`;
+    document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => {
+      const id = b.dataset.p;
+      document.querySelectorAll("[data-p]").forEach(x => x.classList.toggle("on", x === b));
+      $("customBox").classList.toggle("on", id === "custom");
+      if (id === "custom"){ $("cUrl").focus(); return; }
+      call("setProvider", id).then(r => { if (!r && !(id === "skysparkle" && !S.hasKey)) waitFor($("sMsg")); else poll(); });
+    });
+    $("customBox").classList.toggle("on", S.provider === "custom");
+    if (document.activeElement !== $("cUrl")) { $("cUrl").value = S.customUrl || ""; $("cH3").checked = !!S.customHttp3; }
+  }
+  $("keyCard").style.display = S.provider === "skysparkle" ? "" : "none";
+  $("keyHint").textContent = S.keyHint || "—";
+  $("swH3").classList.toggle("on", S.http3);
+  $("swAuto").classList.toggle("on", S.autostart);
+  if (document.activeElement !== $("boot")) $("boot").value = S.bootstrap;
+  $("ver").textContent = `${t("version")} ${S.version} · ${t("trayNote")}`;
+  [$("swAuto"), $("restore"), $("power")].forEach(x => x.disabled = busy);
+}
+
+const num = v => String(v).replace(".", lang === "en" ? "." : ",");
+
+function renderDash(on, srv){
+  const st = S.stats;
+  const enabled = S.lists.filter(l => l.on);
+  const share = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+  countTo($("nReq"), st.requests, fmt);
+  countTo($("nBlk"), st.blocked, fmt); $("tBlk").textContent = `${num(share(st.blocked, st.requests))}%`;
+  countTo($("nEnc"), share(st.encrypted, st.requests), v => num(v) + "%");
+  countTo($("avg"), st.avgMs || 0, v => v ? v + " " + t("ms_") : "—");
+  $("tAvg").textContent = `${S.engine.hitRate || 0}% ${t("cache").toLowerCase()}`;
+
+  // right column: what needs a hand first, then how things are
+  const cards = [];
+  if (!on && S.error) cards.push({ic:"power", cls:"r", t:t("errT"), d:t("e_" + S.error), a:"", f:null});
+  if (!enabled.length) cards.push({ic:"shield-ban", t:t("s1t"), d:t("s1d"), a:t("s1a"), f:() => go("lists")});
+  if (srv && srv.http3 && !S.http3) cards.push({ic:"zap", t:t("s4t"), d:t("s4d"), a:t("s4a"), f:() => call("setHTTP3", true).then(poll)});
+  if (!S.autostart) cards.push({ic:"rocket", t:t("s2t"), d:t("s2d"), a:t("s2a"), f:() => call("setAutostart", true).then(poll)});
+  if (!dismissed.has("s3")) cards.push({ic:"globe", t:t("s3t"), d:t("s3d"), a:t("s3a"), f:() => { dismissed.add("s3"); store("dismissed", JSON.stringify([...dismissed])); render(); }});
+  const box = $("alerts"), asig = JSON.stringify(cards.slice(0, 4).map(c => [c.ic, c.cls, c.t, c.d, c.a])) + lang;
+  $("dashR2").classList.toggle("solo", !cards.length);
+  if (asig !== lastAlerts){ lastAlerts = asig;
+  box.innerHTML = cards.slice(0, 4).map((c, i) => `<div class="card alert anim" style="--d:${120 + i * 70}ms"><div class="at"><span class="ai ${c.soft ? "soft" : c.cls || ""}">${ic(c.ic)}</span>${esc(c.t)}</div><p>${esc(c.d)}</p>${c.a ? `<a data-a="${i}">${esc(c.a)}</a>` : ""}</div>`).join("");
+  box.querySelectorAll("[data-a]").forEach(a => a.onclick = cards[+a.dataset.a].f); }
+
+  const items = (st.blockedList || []).slice(0, 6);
+  $("blist").innerHTML = items.length ? items.map(x => {
+    const k = catOf(x.domain, x.source);
+    return `<tr><td class="sub">${hms(x.at)}</td><td class="dom">${esc(x.domain)}</td><td class="sub">${esc(t("c_" + k))}</td><td class="n"><span class="pill">${esc(x.type)}</span></td></tr>`;
+  }).join("") : `<tr><td colspan="4"><div class="empty">${ic("shield-check")}${t("noBlocked")}</div></td></tr>`;
+  drawChart();
+}
+
+function renderChrome(on, busy, srv){
+  if (srv) $("wsName").textContent = srv.id === "custom" ? t("custom") : srv.name;
+  $("wsSub").textContent = S.engine.lastOk && on ? "DoH · " + (S.engine.proto || "HTTPS").replace("HTTP/2.0", "HTTP/2").replace("HTTP/3.0", "HTTP/3") : "DoH";
+}
+
+/* ---------- chart: monochrome stacked bars ---------- */
+let hover = -1;
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function roundRect(c, x, y, w, h, r){
+  r = Math.max(0, Math.min(r, w / 2, h));
+  c.moveTo(x, y + h); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h); c.closePath();
+}
+function drawChart(){
+  const cv = $("chart"); if (!S || !cv.offsetWidth) return;
+  const dpr = window.devicePixelRatio || 1, W = cv.offsetWidth, H = cv.offsetHeight;
+  if (cv.width !== W*dpr || cv.height !== H*dpr){ cv.width = W*dpr; cv.height = H*dpr; }
+  const c = cv.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
+  const pts = S.stats.series || []; if (pts.length < 2) return;
+  const L0 = 34, R0 = 0, T0 = 8, B0 = 26, w = W-L0-R0, h = H-T0-B0, base = T0 + h;
+  let max = Math.max(4, ...pts.map(p => p.r)); const step = niceStep(max / 3); max = step * Math.ceil(max / step);
+  c.font = '10.5px "Geist", sans-serif'; c.fillStyle = cssv("--axis"); c.strokeStyle = cssv("--grid"); c.lineWidth = 1; c.textAlign = "right";
+  c.setLineDash([2, 4]);
+  for (let v = 0; v <= max + 1e-9; v += step){ const y = Math.round(base - h*v/max) + .5; c.beginPath(); c.moveTo(L0, y); c.lineTo(W-R0, y); c.stroke(); c.fillText(fmt(v), L0 - 8, y + 3.5); }
+  c.setLineDash([]);
+  const n = pts.length, slot = w / n, bw = Math.max(4, Math.min(16, slot * .5));
+  const X = i => L0 + slot * i + slot / 2, Y = v => base - h * v / max;
+  c.textAlign = "center";
+  if (hours > 48){
+    let last = "";
+    for (let i = 0; i < n; i++){ const d = new Date(pts[i].t), lab = d.toLocaleDateString(lang, {weekday:"short"}).replace(".", ""); if (lab !== last && d.getHours() >= 6){ last = lab; c.fillText(lab, X(i) + slot * .6, H - 6); } }
+  } else { for (let i = 1; i < n; i += 4){ const d = new Date(pts[i].t); c.fillText(String(d.getHours()).padStart(2,"0") + ":00", X(i), H - 6); } }
+  const bar = cssv("--bar"), bar2 = cssv("--bar2"), soft = cssv("--pink");
+  const kk = still ? 1 : Math.min(1, (performance.now() - chartT0) / 800);
+  for (let i = 0; i < n; i++){
+    const g0 = Math.max(0, Math.min(1, kk * 1.6 - i / n * .6)), e = 1 - Math.pow(1 - g0, 3);
+    const p = pts[i], x = X(i) - bw/2, yT = base - (base - Y(p.r)) * e, yB = base - (base - Y(p.r - p.b)) * e;
+    c.globalAlpha = hover >= 0 && hover !== i ? .3 : 1;
+    c.save(); c.beginPath(); roundRect(c, x, yT, bw, base - yT, Math.min(5, bw / 2)); c.clip();
+    const g = c.createLinearGradient(0, yB, 0, base); g.addColorStop(0, bar); g.addColorStop(1, bar2);
+    c.fillStyle = g; c.fillRect(x, yB, bw, base - yB);
+    if (p.b){ c.fillStyle = soft; c.fillRect(x, yT, bw, Math.max(0, yB - yT - 1.5)); }
+    c.restore();
+  }
+  c.globalAlpha = 1;
+  if (kk < 1) requestAnimationFrame(drawChart);
+  if (hover >= 0 && hover < n){
+    const x = X(hover), y = Y(pts[hover].r);
+    const tip = $("tip"), d = new Date(pts[hover].t);
+    tip.innerHTML = `${d.toLocaleString(lang,{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false})}<br><b>${fmt(pts[hover].r)}</b> ${t("requests").toLowerCase()} · <b>${fmt(pts[hover].b)}</b> ${t("blocked").toLowerCase()}`;
+    tip.style.display = "block"; tip.style.left = Math.min(W - tip.offsetWidth, Math.max(0, x - tip.offsetWidth/2)) + "px"; tip.style.top = Math.max(0, y - 62) + "px";
+  } else $("tip").style.display = "none";
+}
+function niceStep(v){ const p = Math.pow(10, Math.floor(Math.log10(Math.max(v,1)))); for (const m of [1,2,2.5,5,10]) if (m*p >= v) return m*p; return 10*p; }
+$("chart").onmousemove = e => { if (!S) return; const r = e.target.getBoundingClientRect(), n = S.stats.series.length; hover = Math.floor((e.clientX - r.left - 34) / (r.width - 34) * n); hover = Math.max(0, Math.min(n-1, hover)); drawChart(); };
+$("chart").onmouseleave = () => { hover = -1; drawChart(); };
+window.onresize = drawChart;
+$("gsBtn").onclick = () => { $("gsBox").classList.add("open"); $("gsBtn").style.display = "none"; $("gq").focus(); };
+$("gq").onblur = () => { if (!$("gq").value){ $("gsBox").classList.remove("open"); $("gsBtn").style.display = ""; } };
+
+/* ---------- theme: system, light or dark; the window frame follows ---------- */
+let themeChoice = "__THEME__", lastDark = null;
+const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+function applyTheme(choice){
+  themeChoice = ["light", "dark"].includes(choice) ? choice : "system";
+  const dark = themeChoice === "dark" || (themeChoice === "system" && !!(darkMQ && darkMQ.matches));
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  if ($("theme")) $("theme").value = themeChoice;
+  if (dark !== lastDark){ lastDark = dark; call("themeApplied", dark); drawChart(); }
+}
+if (darkMQ) darkMQ.addEventListener("change", () => themeChoice === "system" && applyTheme("system"));
+applyTheme(themeChoice);
+$("theme").onchange = e => { applyTheme(e.target.value); call("setTheme", themeChoice); };
+$("gq").onkeydown = e => { if (e.key === "Enter" && page !== "log"){ $("q").value = logFilter = e.target.value; go("log"); } };
+$("gq").oninput = e => { if (page === "log"){ $("q").value = logFilter = e.target.value; refreshLog(); } };
+
+/* ---------- motion ---------- */
+// numbers run up to their value when a page opens, and glide when they change
+function countTo(el, v, f){
+  if (el._t === v) return;
+  const from = el._s == null ? 0 : el._s, t0 = performance.now(), dur = el._s == null ? 900 : 400;
+  el._t = v;
+  if (still || from === v){ el._s = v; el.textContent = f(v); return; }
+  cancelAnimationFrame(el._raf);
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), cur = from + (v - from) * e;
+    el._s = k < 1 ? cur : v; el.textContent = f(k < 1 ? (Number.isInteger(v) ? Math.round(cur) : Math.round(cur * 10) / 10) : v);
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+function replay(p){
+  const sec = $("p-" + p);
+  sec.querySelectorAll(".anim").forEach((e, i) => e.style.setProperty("--d", (i * 55) + "ms"));
+  sec.querySelectorAll(".kv,.dv").forEach(e => { e._s = null; e._t = null; });
+  if (p === "dash"){ chartT0 = performance.now(); lastAlerts = ""; }
+}
+
+/* ---------- activity ---------- */
+let logStatus = "";
+document.querySelectorAll(".lf").forEach(b => b.onclick = () => {
+  logStatus = b.dataset.s; document.querySelectorAll(".lf").forEach(x => x.classList.toggle("on", x === b)); refreshLog();
+});
+function renderLogSide(all){
+  countTo($("lTot"), all.length, String);
+  countTo($("lBlk"), all.filter(r => r.status === "blocked").length, String);
+  countTo($("lCache"), all.filter(r => r.status === "cache").length, String);
+  const counts = {};
+  all.filter(r => r.status === "blocked").forEach(r => { const k = catOf(r.domain, ""); counts[k] = (counts[k] || 0) + 1; });
+  const parts = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5), sum = parts.reduce((x, p) => x + p[1], 0);
+  const shades = ["var(--text)", "color-mix(in srgb,var(--text) 72%,transparent)", "color-mix(in srgb,var(--text) 50%,transparent)", "color-mix(in srgb,var(--text) 32%,transparent)", "color-mix(in srgb,var(--text) 18%,transparent)"];
+  const C = 2 * Math.PI * 62; let off = 0;
+  const sig = JSON.stringify(parts) + lang;
+  if ($("dnut")._sig !== sig){
+    $("dnut")._sig = sig;
+    $("dnut").innerHTML = `<circle cx="80" cy="80" r="62" stroke="var(--chip)"/>` + parts.map((p, i) => {
+      const len = sum ? p[1] / sum * C : 0, gap = parts.length > 1 ? 3 : 0;
+      const el = `<circle cx="80" cy="80" r="62" stroke="${shades[i]}" stroke-dasharray="0 ${C}" data-len="${Math.max(0, len - gap)}" stroke-dashoffset="${-off}"/>`;
+      off += len; return el;
+    }).join("");
+    requestAnimationFrame(() => requestAnimationFrame(() => $("dnut").querySelectorAll("circle[data-len]").forEach(c => c.setAttribute("stroke-dasharray", `${c.dataset.len} ${C}`))));
+    $("dleg").innerHTML = parts.length ? parts.map((p, i) => `<div><i style="background:${shades[i]}"></i><span>${esc(t("c_" + p[0]))}</span><b>${Math.round(p[1] / sum * 100)}%</b></div>`).join("") : `<div><span>${esc(t("noBlocked"))}</span></div>`;
+  }
+  countTo($("dnutV"), sum, String);
+  const top = (S && S.stats.top || []).slice(0, 6), mx = top.length ? top[0].count : 1;
+  $("ltop").innerHTML = top.length ? top.map(x => `<div><span>${esc(x.domain)}</span><i class="bar" style="width:${Math.max(6, x.count / mx * 70)}px"></i><b>${fmt(x.count)}</b></div>`).join("") : `<div><span class="muted">${esc(t("noBlocked"))}</span></div>`;
+}
+function refreshLog(){
+  if (logPaused) return;
+  call("getLog", logFilter).then(rows => {
+    rows = rows || [];
+    renderLogSide(rows);
+    if (logStatus) rows = rows.filter(r => r.status === logStatus);
+    $("logb").innerHTML = rows.length ? rows.map(r => {
+      const k = r.status === "blocked" ? catOf(r.domain, "") : null;
+      return `<tr><td class="mono">${hms(r.at)}</td><td class="dom"><div class="dw">${k ? catTile(k) : '<span class="cat ph"></span>'}${esc(r.domain)}</div></td><td class="mono">${esc(r.type)}</td><td><span class="pill ${r.status}">${t({ok:"ok",cache:"cacheS",blocked:"blockedS",error:"errorS"}[r.status])}</span></td><td class="mono">${r.status === "ok" || r.status === "error" ? r.ms : "—"}</td></tr>`;
+    }).join("") : `<tr><td colspan="5"><div class="empty">${t("noLog")}</div></td></tr>`;
+  });
+}
+
+/* ---------- loop ---------- */
+let langSet = false;
+function poll(){
+  return call("getState", hours).then(s => {
+    if (!s) return;
+    S = s;
+    if (!langSet){ applyLang(s.lang || "en"); langSet = true; }
+    if (s.theme && s.theme !== themeChoice) applyTheme(s.theme);
+    render();
+    if (page === "log") refreshLog();
+  });
+}
+applyLang("en");
+poll();
+setInterval(() => { if (document.visibilityState === "visible") poll(); }, 1000);
+
+</script>
+</body>
+</html>
